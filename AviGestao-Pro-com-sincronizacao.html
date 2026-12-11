@@ -1,0 +1,2243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1b5e20" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AviGestão" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>AviGestão Pro - Gestão Completa de Poedeiras</title>
+  <style>
+    :root {
+      --primary: #1b5e20;
+      --primary-light: #2e7d32;
+      --accent: #f59e0b;
+      --bg: #f3f6f4;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --danger: #dc2626;
+      --info: #0284c7;
+      --purple: #7c3aed;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 2rem; }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff;
+      padding: 1rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.8rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    header h1 { font-size: 1.3rem; display: flex; align-items: center; gap: 0.5rem; }
+    header .header-actions { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+
+    nav {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      overflow-x: auto;
+      padding: 0 0.75rem;
+      gap: 0.2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      -webkit-overflow-scrolling: touch;
+    }
+    nav button {
+      background: none;
+      border: none;
+      padding: 0.85rem 0.9rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+    nav button:hover { color: var(--primary); }
+    nav button.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    main { max-width: 1260px; margin: 1.2rem auto; padding: 0 0.9rem; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: fadeIn 0.2s ease-in; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.25rem;
+    }
+    .kpi-card {
+      background: var(--card);
+      padding: 1rem;
+      border-radius: 10px;
+      border-left: 5px solid var(--primary);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    .kpi-card.accent { border-left-color: var(--accent); }
+    .kpi-card.info { border-left-color: var(--info); }
+    .kpi-card.danger { border-left-color: var(--danger); }
+    .kpi-card.purple { border-left-color: var(--purple); }
+    .kpi-label { font-size: 0.76rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .kpi-value { font-size: 1.5rem; font-weight: 700; margin-top: 0.2rem; color: var(--text); }
+    .kpi-sub { font-size: 0.78rem; color: var(--muted); margin-top: 0.2rem; }
+
+    .card {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 1.15rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    .card-header-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+    }
+    .card h2 { font-size: 1.08rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+    .card-header-flex h2 { margin-bottom: 0; border-bottom: none; padding-bottom: 0; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.85rem;
+      align-items: end;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 0.3rem; }
+    label { font-size: 0.84rem; font-weight: 600; color: #374151; }
+    input, select, textarea {
+      padding: 0.55rem 0.7rem;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      width: 100%;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--primary); }
+
+    .btn {
+      padding: 0.58rem 0.95rem;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: 0.2s;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-light); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { opacity: 0.9; }
+    .btn-outline { background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.4); }
+    .btn-outline:hover { background: rgba(255,255,255,0.25); }
+    .btn-sm { padding: 0.32rem 0.6rem; font-size: 0.78rem; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-info { background: var(--info); color: #fff; }
+
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 0.65rem 0.55rem; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: #f9fafb; font-weight: 600; color: #374151; }
+    tr:hover { background: #f9fafb; }
+
+    .badge {
+      display: inline-block;
+      padding: 0.18rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-yellow { background: #fef3c7; color: #92400e; }
+    .badge-blue { background: #e0f2fe; color: #075985; }
+    .badge-red { background: #fee2e2; color: #991b1b; }
+    .badge-purple { background: #ede9fe; color: #5b21b6; }
+
+    .alert {
+      padding: 0.8rem 1rem;
+      border-radius: 8px;
+      margin-bottom: 0.75rem;
+      font-size: 0.88rem;
+    }
+    .alert-info { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
+    .alert-warn { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .alert-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    .alert-ok { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+
+    .nutri-compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.8rem;
+      margin-top: 1rem;
+      padding: 1rem;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .chart-box {
+      display: flex;
+      align-items: flex-end;
+      gap: 0.8rem;
+      height: 170px;
+      padding: 1.5rem 0.5rem 0.5rem;
+      border-bottom: 2px solid var(--border);
+      overflow-x: auto;
+    }
+    .chart-col {
+      flex: 1;
+      min-width: 50px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .chart-bar {
+      width: 100%;
+      max-width: 42px;
+      background: linear-gradient(180deg, var(--primary-light), var(--primary));
+      border-radius: 6px 6px 0 0;
+      transition: height 0.3s;
+    }
+    .chart-val { font-size: 0.75rem; font-weight: 700; margin-bottom: 0.25rem; color: var(--primary); }
+    .chart-lbl { font-size: 0.75rem; color: var(--muted); margin-top: 0.35rem; text-align: center; }
+
+    .venda-preview {
+      grid-column: 1 / -1;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      padding: 0.7rem 1rem;
+      border-radius: 6px;
+      font-weight: 600;
+      color: #166534;
+    }
+
+    .cat-bar-row { margin-bottom: 0.7rem; }
+    .cat-bar-head { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.2rem; }
+    .cat-bar-track { height: 10px; background: #e5e7eb; border-radius: 99px; overflow: hidden; }
+    .cat-bar-fill { height: 100%; background: var(--danger); border-radius: 99px; }
+
+    .disclaimer { font-size: 0.8rem; color: var(--muted); margin-top: 0.8rem; }
+
+    @media (max-width: 768px) {
+      input, select, textarea { font-size: 16px; min-height: 44px; }
+      .btn { min-height: 42px; }
+      .btn-sm { min-height: 34px; }
+      header h1 { font-size: 1.15rem; }
+    }
+
+    #print-area { display: none; }
+    @media print {
+      body { background: #fff; color: #000; font-size: 12px; }
+      header, nav, main { display: none !important; }
+      #print-area { display: block !important; padding: 0.5cm; }
+      .print-title { font-size: 18px; font-weight: bold; color: #1b5e20; border-bottom: 2px solid #1b5e20; padding-bottom: 6px; margin-bottom: 12px; }
+      .print-section { margin-bottom: 18px; }
+      .print-section h3 { font-size: 14px; background: #f3f4f6; padding: 5px 8px; margin-bottom: 8px; border-left: 4px solid #1b5e20; }
+      .print-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+      .print-box { border: 1px solid #d1d5db; padding: 8px; border-radius: 4px; }
+      .print-box small { display: block; color: #555; font-size: 10px; text-transform: uppercase; }
+      .print-box strong { font-size: 14px; }
+      #print-area table { width: 100%; border-collapse: collapse; font-size: 11px; }
+      #print-area th, #print-area td { border: 1px solid #d1d5db; padding: 5px; text-align: left; }
+      #print-area th { background: #f3f4f6; }
+    }
+
+    /* Acesso de clientes - primeira etapa */
+    body:not(.auth-ok) > header, body:not(.auth-ok) > nav, body:not(.auth-ok) > main, body:not(.auth-ok) > #print-area { display:none !important; }
+    #auth-gate { display:none; position:fixed; inset:0; z-index:99999; overflow:auto; padding:24px 14px; background:linear-gradient(145deg,#e8f5e9,#f3f6f4 55%,#fff8e1); }
+    body:not(.auth-ok) #auth-gate { display:flex; align-items:center; justify-content:center; }
+    .auth-card { width:min(100%,440px); background:#fff; border:1px solid #e5e7eb; border-radius:18px; padding:25px; box-shadow:0 15px 45px rgba(0,0,0,.12); }
+    .auth-brand { text-align:center; margin-bottom:20px; }
+    .auth-brand .bird { font-size:42px; }
+    .auth-brand h1 { color:#1b5e20; font-size:25px; margin:5px 0; }
+    .auth-brand p,.auth-note { color:#64748b; font-size:13px; }
+    .auth-tabs { display:flex; gap:8px; margin:18px 0; }
+    .auth-tabs button { flex:1; padding:10px; border:1px solid #d1d5db; border-radius:9px; background:#f8fafc; color:#334155; font-weight:700; }
+    .auth-tabs button.active { background:#1b5e20; border-color:#1b5e20; color:#fff; }
+    .auth-field { margin:12px 0; }
+    .auth-field label { display:block; font-size:13px; font-weight:700; margin-bottom:5px; }
+    .auth-field input { width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:9px; font-size:16px; }
+    .auth-primary { width:100%; border:0; border-radius:9px; padding:13px; background:#1b5e20; color:#fff; font-size:15px; font-weight:700; margin-top:12px; }
+    .auth-link { border:0; background:none; color:#166534; text-decoration:underline; padding:10px 0; font-size:13px; }
+    #auth-message { margin-top:12px; padding:10px; border-radius:8px; font-size:13px; display:none; white-space:pre-wrap; }
+    #auth-message.error { display:block; background:#fef2f2; color:#991b1b; }
+    #auth-message.ok { display:block; background:#f0fdf4; color:#166534; }
+    #auth-config { margin-top:20px; padding-top:14px; border-top:1px solid #e5e7eb; }
+    #auth-config summary { color:#475569; font-size:12px; cursor:pointer; }
+    #auth-config p { font-size:12px; color:#64748b; margin:8px 0; }
+    #auth-config input { width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:8px; margin:5px 0; font-size:13px; }
+    #auth-config button { padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; background:#f8fafc; color:#334155; }
+    #auth-user-bar { display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap; padding:7px 16px; background:#e8f5e9; color:#1b5e20; font-size:13px; }
+    #auth-user-bar button { border:1px solid #a5d6a7; border-radius:7px; background:#fff; color:#1b5e20; padding:6px 10px; }
+
+  </style>
+</head>
+<body>
+
+<div id="auth-gate">
+  <div class="auth-card">
+    <div class="auth-brand"><div class="bird">🐔🥚</div><h1>AviGestão Pro</h1><p>Entre ou crie sua conta para acessar sua gestão.</p></div>
+    <div class="auth-tabs">
+      <button type="button" id="auth-tab-login" class="active" onclick="authSetMode('login')">Entrar</button>
+      <button type="button" id="auth-tab-signup" onclick="authSetMode('signup')">Criar conta</button>
+    </div>
+    <form id="auth-form">
+      <div class="auth-field" id="auth-name-wrap" style="display:none"><label for="auth-name">Seu nome</label><input id="auth-name" autocomplete="name" placeholder="Nome do produtor"></div>
+      <div class="auth-field"><label for="auth-email">E-mail</label><input id="auth-email" type="email" autocomplete="email" required placeholder="seuemail@exemplo.com"></div>
+      <div class="auth-field"><label for="auth-password">Senha</label><input id="auth-password" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo de 6 caracteres"></div>
+      <button class="auth-primary" id="auth-submit" type="submit">Entrar</button>
+    </form>
+    <button class="auth-link" id="auth-forgot" type="button" onclick="authResetPassword()">Esqueci minha senha</button>
+    <div id="auth-message" role="status" aria-live="polite"></div>
+    <details id="auth-config">
+      <summary>Configuração de conexão (necessária na primeira utilização)</summary>
+      <p>O endereço do projeto já está preenchido. Cole abaixo a chave <b>Publishable</b> do Supabase. Nunca use a chave Secret ou service_role aqui.</p>
+      <input id="auth-project-url" value="https://qzfetgnvnnoibesdfwmc.supabase.co" aria-label="URL do projeto Supabase" readonly>
+      <input id="auth-publishable-key" type="password" autocomplete="off" placeholder="sb_publishable_...">
+      <button type="button" onclick="authSaveConfig()">Salvar conexão</button>
+      <p>A chave Publishable pode ser usada no navegador. A segurança dos dados depende também das políticas RLS do banco.</p>
+    </details>
+  </div>
+</div>
+<div id="auth-user-bar" style="display:none"><span id="auth-user-label"></span><button type="button" onclick="authSignOut()">Sair da conta</button></div>
+
+
+<header>
+  <div>
+    <h1>🐔 AviGestão Pro</h1>
+    <small style="opacity:0.9;">Poedeiras, Nutrientes, Manejo, Clientes & Financeiro</small>
+  </div>
+  <div class="header-actions">
+    <button id="btn-instalar-app" class="btn btn-accent btn-sm" style="display:none;" onclick="instalarApp()">📲 Instalar App</button>
+    <button class="btn btn-accent btn-sm" onclick="imprimirRelatorio()">🖨️ Imprimir / PDF</button>
+    <button class="btn btn-outline btn-sm" onclick="baixarKitIcones()" title="Baixar icon-192.png e icon-512.png para hospedar como App">🎨 Ícones App</button>
+    <button class="btn btn-outline btn-sm" onclick="exportarDados()">⬇ Backup</button>
+    <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+      ⬆ Restaurar
+      <input type="file" accept=".json" style="display:none;" onchange="importarDados(event)" />
+    </label>
+    <button class="btn btn-outline btn-sm" onclick="resetarExemplo()">↺ Exemplo</button>
+  </div>
+</nav>
+</header>
+
+<nav>
+  <button class="active" data-tab="dashboard" onclick="abrirAba('dashboard', this)">📊 Painel</button>
+  <button data-tab="lotes" onclick="abrirAba('lotes', this)">🐣 Lotes</button>
+  <button data-tab="producao" onclick="abrirAba('producao', this)">🥚 Produção</button>
+  <button data-tab="nutricao" onclick="abrirAba('nutricao', this)">🌾 Nutrição</button>
+  <button data-tab="manejo" onclick="abrirAba('manejo', this)">💉 Manejo</button>
+  <button data-tab="clientes" onclick="abrirAba('clientes', this)">👥 Clientes</button>
+  <button data-tab="vendas" onclick="abrirAba('vendas', this)">🛒 Vendas</button>
+  <button data-tab="financeiro" onclick="abrirAba('financeiro', this)">💸 Despesas & Lucro</button>
+</nav>
+
+<main>
+  <!-- DASHBOARD -->
+  <section id="tab-dashboard" class="tab-content active">
+    <div class="grid-cards">
+      <div class="kpi-card">
+        <div class="kpi-label">Poedeiras Ativas</div>
+        <div class="kpi-value" id="kpi-aves">0</div>
+        <div class="kpi-sub" id="kpi-lotes">0 lotes ativos</div>
+      </div>
+      <div class="kpi-card accent">
+        <div class="kpi-label">Ovos Coletados (Hoje)</div>
+        <div class="kpi-value" id="kpi-ovos-hoje">0</div>
+        <div class="kpi-sub" id="kpi-taxa-postura">Taxa de postura: 0%</div>
+      </div>
+      <div class="kpi-card info">
+        <div class="kpi-label">Ovos em Estoque</div>
+        <div class="kpi-value" id="kpi-estoque-ovos">0</div>
+        <div class="kpi-sub" id="kpi-estoque-cartelas">0 cartelas (30 un)</div>
+      </div>
+      <div class="kpi-card purple">
+        <div class="kpi-label">Lucro Líquido (Caixa)</div>
+        <div class="kpi-value" id="kpi-lucro">R$ 0,00</div>
+        <div class="kpi-sub" id="kpi-a-receber">A receber: R$ 0,00</div>
+      </div>
+      <div class="kpi-card danger">
+        <div class="kpi-label">Ração/Dia & Manejos</div>
+        <div class="kpi-value" id="kpi-racao-dia">0 kg</div>
+        <div class="kpi-sub" id="kpi-manejos">0 manejos pendentes</div>
+      </div>
+    </div>
+
+    <div id="dash-alertas-zootecnicos"></div>
+
+    <div class="card">
+      <h2>📈 Evolução da Taxa de Postura (Últimos Registros)</h2>
+      <div id="dash-chart" class="chart-box"></div>
+    </div>
+
+    <div class="card">
+      <h2>📌 Resumo dos Lotes Ativos</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Lote / Galpão</th>
+              <th>Linhagem</th>
+              <th>Aves Vivas</th>
+              <th>Idade</th>
+              <th>Fase Produtiva</th>
+              <th>Consumo Estimado/Dia</th>
+            </tr>
+          </thead>
+          <tbody id="dash-lotes-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🔔 Próximos Manejos e Alertas</h2>
+      <div id="dash-alertas"></div>
+    </div>
+  </section>
+
+  <!-- LOTES -->
+  <section id="tab-lotes" class="tab-content">
+    <div class="card">
+      <h2>➕ Cadastrar Novo Lote de Poedeiras</h2>
+      <form id="form-lote" class="form-grid" onsubmit="salvarLote(event)">
+        <div class="form-group">
+          <label>Nome / Galpão</label>
+          <input type="text" id="lote-nome" placeholder="Ex: Galpão 01 - Lote A" required />
+        </div>
+        <div class="form-group">
+          <label>Linhagem</label>
+          <select id="lote-linhagem">
+            <option value="Hy-Line Brown">Hy-Line Brown</option>
+            <option value="Lohmann Brown">Lohmann Brown</option>
+            <option value="Isa Brown">Isa Brown</option>
+            <option value="Embrapa 051">Embrapa 051 (Caipira)</option>
+            <option value="Novogen White">Novogen White (Branca)</option>
+            <option value="Outra / Mista">Outra / Mista</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Quantidade de Aves</label>
+          <input type="number" id="lote-qtd" min="1" required placeholder="Ex: 500" />
+        </div>
+        <div class="form-group">
+          <label>Data de Nascimento (eclosão)</label>
+          <input type="date" id="lote-nasc" required />
+        </div>
+        <div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Cadastrar Lote</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>📋 Controle do Plantel</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Lote</th>
+              <th>Linhagem</th>
+              <th>Nascimento</th>
+              <th>Idade</th>
+              <th>Fase</th>
+              <th>Inicial</th>
+              <th>Atual</th>
+              <th>Mortalidade %</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-lotes"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRODUÇÃO DIÁRIA -->
+  <section id="tab-producao" class="tab-content">
+    <div class="card">
+      <h2>📝 Lançamento Diário (Coleta de Ovos e Mortalidade)</h2>
+      <form id="form-producao" class="form-grid" onsubmit="salvarProducao(event)">
+        <div class="form-group">
+          <label>Data</label>
+          <input type="date" id="prod-data" required />
+        </div>
+        <div class="form-group">
+          <label>Lote</label>
+          <select id="prod-lote" required></select>
+        </div>
+        <div class="form-group">
+          <label>Ovos Bons (Vão p/ Estoque)</label>
+          <input type="number" id="prod-bons" min="0" value="0" required />
+        </div>
+        <div class="form-group">
+          <label>Ovos Trincados / Sujos</label>
+          <input type="number" id="prod-defeito" min="0" value="0" required />
+        </div>
+        <div class="form-group">
+          <label>Mortalidade / Descarte</label>
+          <input type="number" id="prod-mort" min="0" value="0" required />
+        </div>
+        <div class="form-group">
+          <label>Ração Fornecida (kg)</label>
+          <input type="number" id="prod-racao" min="0" step="0.1" value="0" required />
+        </div>
+        <div class="form-group" style="grid-column: 1 / -1;">
+          <label>Observações do dia</label>
+          <input type="text" id="prod-obs" placeholder="Ex: Temperatura alta, troca de fase..." />
+        </div>
+        <div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Registrar Dia</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>📈 Histórico de Coleta e Indicadores Zootécnicos</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Lote</th>
+              <th>Bons</th>
+              <th>Defeito (%)</th>
+              <th>Total Ovos</th>
+              <th>Taxa Postura</th>
+              <th>Ração (Consumo/Ave)</th>
+              <th>Mort.</th>
+              <th>Obs</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-producao"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- NUTRIÇÃO E RAÇÃO -->
+  <section id="tab-nutricao" class="tab-content">
+    <div class="card">
+      <h2>🎯 Exigências Nutricionais por Fase (Referência)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fase</th>
+              <th>Idade (Semanas)</th>
+              <th>Proteína Bruta (PB)</th>
+              <th>Energia (kcal/kg)</th>
+              <th>Cálcio (Ca)</th>
+              <th>Consumo Médio/Ave</th>
+              <th>Luz Recomendada</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge badge-blue">Cria (Inicial)</span></td>
+              <td>0 a 6 sem</td>
+              <td>19,5% - 20,5%</td>
+              <td>2.900</td>
+              <td>1,0%</td>
+              <td>15 a 40 g/dia</td>
+              <td>20h -> 16h</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-yellow">Recria (Crescimento)</span></td>
+              <td>7 a 17 sem</td>
+              <td>15,0% - 16,5%</td>
+              <td>2.750</td>
+              <td>1,1% (2,5% pré)</td>
+              <td>50 a 75 g/dia</td>
+              <td>12h - 14h</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-green">Postura Fase 1 (Pico)</span></td>
+              <td>18 a 45 sem</td>
+              <td>17,0% - 18,0%</td>
+              <td>2.800</td>
+              <td>3,8% - 4,0%</td>
+              <td>105 a 115 g/dia</td>
+              <td>16h</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-green">Postura Fase 2</span></td>
+              <td>46+ sem</td>
+              <td>15,5% - 16,5%</td>
+              <td>2.750</td>
+              <td>4,2% - 4,5%</td>
+              <td>110 a 115 g/dia</td>
+              <td>16h</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="disclaimer">* Valores de referência técnica. Consulte sempre um zootecnista ou veterinário para ajustes conforme linhagem e análise dos grãos.</p>
+    </div>
+
+    <div class="card">
+      <h2>⚖️ Calculadora de Nutrientes e Mistura de Ração</h2>
+      <div class="form-grid" style="margin-bottom:1rem;">
+        <div class="form-group">
+          <label>Fase Alvo para Comparação</label>
+          <select id="calc-fase" onchange="calcularMistura()">
+            <option value="cria">Cria (PB ~19.5% | Ca ~1.0% | 2900 kcal)</option>
+            <option value="recria">Recria (PB ~15.5% | Ca ~1.2% | 2750 kcal)</option>
+            <option value="postura1" selected>Postura Fase 1 (PB ~17.5% | Ca ~3.9% | 2800 kcal)</option>
+            <option value="postura2">Postura Fase 2 (PB ~16.0% | Ca ~4.3% | 2750 kcal)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Quantidade Total da Batida (kg)</label>
+          <input type="number" id="calc-total-kg" value="100" min="1" oninput="calcularMistura()" />
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ingrediente</th>
+              <th>Estoque Atual</th>
+              <th>PB (%)</th>
+              <th>Cálcio (%)</th>
+              <th>Energia (kcal)</th>
+              <th>Proporção (%)</th>
+              <th>Qtd p/ Misturar</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-formulacao"></tbody>
+        </table>
+      </div>
+
+      <div id="resultado-mistura" class="nutri-compare"></div>
+      <div style="margin-top:1rem;">
+        <button class="btn btn-primary" onclick="produzirMisturaEstoque()">✔ Produzir Batida (Baixar do Estoque)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📦 Estoque de Ingredientes / Nutrientes</h2>
+      <form class="form-grid" onsubmit="salvarIngrediente(event)" style="margin-bottom:1rem;">
+        <div class="form-group">
+          <label>Nome do Ingrediente</label>
+          <input type="text" id="ing-nome" placeholder="Ex: Farelo de Trigo" required />
+        </div>
+        <div class="form-group">
+          <label>Qtd em Estoque (kg)</label>
+          <input type="number" id="ing-qtd" step="0.1" min="0" required />
+        </div>
+        <div class="form-group">
+          <label>Proteína Bruta (%)</label>
+          <input type="number" id="ing-pb" step="0.1" min="0" value="0" required />
+        </div>
+        <div class="form-group">
+          <label>Cálcio (%)</label>
+          <input type="number" id="ing-ca" step="0.01" min="0" value="0" required />
+        </div>
+        <div class="form-group">
+          <label>Energia (kcal/kg)</label>
+          <input type="number" id="ing-em" step="10" min="0" value="0" required />
+        </div>
+        <div class="form-group">
+          <label>Custo (R$/kg)</label>
+          <input type="number" id="ing-custo" step="0.01" min="0" value="0" required />
+        </div>
+        <div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Adicionar</button>
+        </div>
+      </form>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ingrediente</th>
+              <th>Estoque (kg)</th>
+              <th>PB %</th>
+              <th>Ca %</th>
+              <th>EM (kcal)</th>
+              <th>Custo/kg</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-estoque"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- MANEJO E SANIDADE -->
+  <section id="tab-manejo" class="tab-content">
+    <div class="card">
+      <h2>💉 Agendar Manejo, Vacina ou Programa de Luz</h2>
+      <form class="form-grid" onsubmit="salvarManejo(event)">
+        <div class="form-group">
+          <label>Data Programada</label>
+          <input type="date" id="man-data" required />
+        </div>
+        <div class="form-group">
+          <label>Lote</label>
+          <select id="man-lote" required></select>
+        </div>
+        <div class="form-group">
+          <label>Tipo de Manejo</label>
+          <select id="man-tipo">
+            <option value="Vacinação">Vacinação</option>
+            <option value="Troca de Ração">Troca de Ração / Fase</option>
+            <option value="Programa de Luz">Programa de Luz</option>
+            <option value="Debicagem / Pesagem">Debicagem / Pesagem</option>
+            <option value="Limpeza / Desinfecção">Limpeza / Desinfecção</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Descrição / Produto</label>
+          <input type="text" id="man-desc" placeholder="Ex: Vacina Newcastle + Bronquite" required />
+        </div>
+        <div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Agendar</button>
+        </div>
+      </form>
+
+      <div style="margin-top:1rem; padding-top:1rem; border-top:1px solid var(--border); display:flex; gap:0.7rem; align-items:center; flex-wrap:wrap;">
+        <span style="font-size:0.9rem; font-weight:600;">Gerador Rápido:</span>
+        <select id="man-lote-auto" style="width:auto; min-width:200px;"></select>
+        <button class="btn btn-accent btn-sm" onclick="gerarProtocoloSugerido()">⚡ Gerar Cronograma Padrão de Vacinas e Luz</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📅 Lista de Manejos Programados</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Lote</th>
+              <th>Tipo</th>
+              <th>Descrição</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-manejos"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLIENTES -->
+  <section id="tab-clientes" class="tab-content">
+    <div class="card">
+      <h2>👥 Cadastrar Novo Cliente</h2>
+      <form class="form-grid" onsubmit="salvarCliente(event)">
+        <div class="form-group">
+          <label>Nome / Comércio</label>
+          <input type="text" id="cli-nome" placeholder="Ex: Padaria Pão Quente" required />
+        </div>
+        <div class="form-group">
+          <label>Telefone / WhatsApp</label>
+          <input type="text" id="cli-tel" placeholder="Ex: (67) 99999-1234" />
+        </div>
+        <div class="form-group">
+          <label>Perfil / Tipo</label>
+          <select id="cli-tipo">
+            <option value="Varejo / Consumidor">Varejo / Consumidor</option>
+            <option value="Mercado / Mercearia">Mercado / Mercearia</option>
+            <option value="Padaria / Restaurante">Padaria / Restaurante</option>
+            <option value="Atacado / Feirante">Atacado / Feirante</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Preço Combinado (R$/unid.)</label>
+          <input type="number" id="cli-preco" step="0.01" min="0" placeholder="Ex: 21.00 (opcional)" />
+        </div>
+        <div class="form-group">
+          <label>Endereço / Rota</label>
+          <input type="text" id="cli-end" placeholder="Ex: Centro - Entrega Terça/Sexta" />
+        </div>
+        <div class="form-group">
+          <label>Observações</label>
+          <input type="text" id="cli-obs" placeholder="Ex: Paga via Pix na entrega" />
+        </div>
+        <div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Salvar Cliente</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-header-flex">
+        <h2>📒 Carteira de Clientes</h2>
+        <input type="text" id="busca-cliente" placeholder="🔍 Buscar cliente por nome ou telefone..." style="max-width:300px;" oninput="renderizarTudo()" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Cliente</th>
+              <th>Tipo</th>
+              <th>Telefone / WhatsApp</th>
+              <th>Endereço / Preço</th>
+              <th>Total Comprado</th>
+              <th>A Receber (Fiado)</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-clientes"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- VENDAS -->
+  <section id="tab-vendas" class="tab-content">
+    <div class="grid-cards">
+      <div class="kpi-card info">
+        <div class="kpi-label">Ovos Disponíveis p/ Venda</div>
+        <div class="kpi-value" id="v-kpi-estoque">0 ovos</div>
+        <div class="kpi-sub" id="v-kpi-cartelas">0 cartelas de 30 un</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Recebido (Pago)</div>
+        <div class="kpi-value" id="v-kpi-pago">R$ 0,00</div>
+        <div class="kpi-sub">Entradas confirmadas</div>
+      </div>
+      <div class="kpi-card danger">
+        <div class="kpi-label">Total a Receber (Fiado)</div>
+        <div class="kpi-value" id="v-kpi-pendente">R$ 0,00</div>
+        <div class="kpi-sub">Vendas aguardando pagamento</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🛒 Registrar Venda de Ovos</h2>
+      <form class="form-grid" onsubmit="salvarVenda(event)">
+        <div class="form-group">
+          <label>Data da Venda</label>
+          <input type="date" id="venda-data" required />
+        </div>
+        <div class="form-group">
+          <label>Cliente</label>
+          <select id="venda-cliente" required onchange="aoSelecionarClienteVenda()"></select>
+        </div>
+        <div class="form-group">
+          <label>Embalagem / Unidade</label>
+          <select id="venda-unidade" onchange="atualizarPreviewVenda()">
+            <option value="cartela">Cartela / Bandeja (30 ovos)</option>
+            <option value="duzia">Dúzia (12 ovos)</option>
+            <option value="caixa">Caixa (360 ovos / 12 cartelas)</option>
+            <option value="unidade">Avulso (1 ovo)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Quantidade</label>
+          <input type="number" id="venda-qtd" min="1" value="1" required oninput="atualizarPreviewVenda()" />
+        </div>
+        <div class="form-group">
+          <label>Preço Unitário (R$)</label>
+          <input type="number" id="venda-preco" min="0" step="0.01" value="22.00" required oninput="atualizarPreviewVenda()" />
+        </div>
+        <div class="form-group">
+          <label>Forma de Pagamento</label>
+          <select id="venda-pgto">
+            <option value="Pix">Pix</option>
+            <option value="Dinheiro">Dinheiro</option>
+            <option value="Cartão">Cartão</option>
+            <option value="A Prazo / Fiado">A Prazo / Fiado</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Status do Pagamento</label>
+          <select id="venda-status">
+            <option value="pago">✔ Pago</option>
+            <option value="pendente">⏳ Pendente (A Receber)</option>
+          </select>
+        </div>
+        <div class="venda-preview" id="venda-preview">
+          Resumo: 30 ovos — Total: R$ 22,00
+        </div>
+        <div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Concluir Venda</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-header-flex">
+        <h2>🧾 Histórico de Vendas e Contas a Receber</h2>
+        <select id="filtro-vendas" style="max-width:240px;" onchange="renderizarTudo()">
+          <option value="todas">Mostrar: Todas as vendas</option>
+          <option value="pendente">Apenas: A Receber (Fiado)</option>
+          <option value="pago">Apenas: Pagas</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Cliente</th>
+              <th>Quantidade</th>
+              <th>Total Ovos</th>
+              <th>Valor Total</th>
+              <th>Pagamento</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-vendas"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- DESPESAS & LUCRO -->
+  <section id="tab-financeiro" class="tab-content">
+    <div class="grid-cards">
+      <div class="kpi-card">
+        <div class="kpi-label">Receita Realizada (Pagas)</div>
+        <div class="kpi-value" id="fin-kpi-receita">R$ 0,00</div>
+        <div class="kpi-sub">Total que entrou no caixa</div>
+      </div>
+      <div class="kpi-card danger">
+        <div class="kpi-label">Total de Despesas</div>
+        <div class="kpi-value" id="fin-kpi-despesa">R$ 0,00</div>
+        <div class="kpi-sub">Ração, vacinas, energia, etc.</div>
+      </div>
+      <div class="kpi-card purple">
+        <div class="kpi-label">Lucro Líquido Real</div>
+        <div class="kpi-value" id="fin-kpi-lucro">R$ 0,00</div>
+        <div class="kpi-sub" id="fin-kpi-margem">Margem: 0%</div>
+      </div>
+      <div class="kpi-card info">
+        <div class="kpi-label">Custo Estimado / Cartela</div>
+        <div class="kpi-value" id="fin-kpi-custo-cartela">R$ 0,00</div>
+        <div class="kpi-sub">Despesas ÷ Cartelas produzidas</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>➖ Lançar Despesa da Granja</h2>
+      <form class="form-grid" onsubmit="salvarDespesa(event)">
+        <div class="form-group">
+          <label>Data</label>
+          <input type="date" id="desp-data" required />
+        </div>
+        <div class="form-group">
+          <label>Categoria</label>
+          <select id="desp-cat">
+            <option value="Ração / Insumos">Ração / Insumos</option>
+            <option value="Vacinas / Medicamentos">Vacinas / Medicamentos</option>
+            <option value="Embalagens (Cartelas)">Embalagens (Cartelas)</option>
+            <option value="Energia / Água">Energia / Água</option>
+            <option value="Mão de Obra">Mão de Obra</option>
+            <option value="Manutenção / Equipamentos">Manutenção / Equipamentos</option>
+            <option value="Compra de Pintainhas/Aves">Compra de Pintainhas/Aves</option>
+            <option value="Outras Despesas">Outras Despesas</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Descrição</label>
+          <input type="text" id="desp-desc" placeholder="Ex: 10 sacos de milho / 200 cartelas" required />
+        </div>
+        <div class="form-group">
+          <label>Valor (R$)</label>
+          <input type="number" id="desp-valor" min="0.01" step="0.01" required placeholder="0,00" />
+        </div>
+        <div>
+          <button type="submit" class="btn btn-danger" style="width:100%;">Registrar Despesa</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>📊 Despesas por Categoria</h2>
+      <div id="fin-categorias-resumo"></div>
+    </div>
+
+    <div class="card">
+      <h2>📑 Histórico de Despesas</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Categoria</th>
+              <th>Descrição</th>
+              <th>Valor</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-despesas"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="print-area"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const STORAGE_KEY = 'avigestao_pro_db_v1';
+  let deferredInstallPrompt = null;
+
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    const btn = document.getElementById('btn-instalar-app');
+    if (btn) btn.style.display = 'inline-flex';
+  });
+
+  function instalarApp() {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.then(() => {
+      deferredInstallPrompt = null;
+      document.getElementById('btn-instalar-app').style.display = 'none';
+    });
+  }
+
+  function baixarIconePNG(tamanho) {
+    const canvas = document.createElement('canvas');
+    canvas.width = tamanho;
+    canvas.height = tamanho;
+    const ctx = canvas.getContext('2d');
+
+    const grad = ctx.createLinearGradient(0, 0, tamanho, tamanho);
+    grad.addColorStop(0, '#2e7d32');
+    grad.addColorStop(1, '#1b5e20');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, tamanho, tamanho);
+
+    ctx.fillStyle = 'rgba(255,255,255,0.14)';
+    ctx.beginPath();
+    ctx.arc(tamanho / 2, tamanho / 2, tamanho * 0.38, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#fef3c7';
+    ctx.beginPath();
+    ctx.ellipse(tamanho / 2, tamanho * 0.44, tamanho * 0.17, tamanho * 0.22, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `bold ${Math.round(tamanho * 0.12)}px Segoe UI, Arial, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText('AviGestão', tamanho / 2, tamanho * 0.82);
+
+    canvas.toBlob(blob => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `icon-${tamanho}.png`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }, 'image/png');
+  }
+
+  function baixarKitIcones() {
+    baixarIconePNG(192);
+    setTimeout(() => baixarIconePNG(512), 400);
+    alert('Baixando icon-192.png e icon-512.png! Coloque esses dois arquivos na mesma pasta do index.html, manifest.json e sw.js.');
+  }
+
+  const metasNutricionais = {
+    cria: { nome: 'Cria', pb: 19.5, ca: 1.0, em: 2900 },
+    recria: { nome: 'Recria', pb: 15.5, ca: 1.2, em: 2750 },
+    postura1: { nome: 'Postura Fase 1', pb: 17.5, ca: 3.9, em: 2800 },
+    postura2: { nome: 'Postura Fase 2', pb: 16.0, ca: 4.3, em: 2750 }
+  };
+
+  const fatoresUnidade = {
+    unidade: { label: 'un', fator: 1 },
+    duzia: { label: 'dúzia(s)', fator: 12 },
+    cartela: { label: 'cartela(s)', fator: 30 },
+    caixa: { label: 'caixa(s)', fator: 360 }
+  };
+
+  function esc(str) {
+    return String(str || '').replace(/[&<>"']/g, m => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[m]);
+  }
+
+  function getHojeISO() {
+    return new Date().toISOString().split('T')[0];
+  }
+
+  function addDias(dataISO, dias) {
+    const d = new Date(dataISO + 'T00:00:00');
+    d.setDate(d.getDate() + dias);
+    return d.toISOString().split('T')[0];
+  }
+
+  function criarDadosIniciais() {
+    const hoje = getHojeISO();
+    const ontem = addDias(hoje, -1);
+    const anteontem = addDias(hoje, -2);
+    const nascExemplo = addDias(hoje, -175);
+    const idBase = Date.now();
+    const loteId = idBase;
+    const cli1 = idBase + 10;
+    const cli2 = idBase + 11;
+
+    return {
+      lotes: [
+        {
+          id: loteId,
+          nome: 'Galpão 01 - Postura',
+          linhagem: 'Hy-Line Brown',
+          qtdInicial: 300,
+          qtdAtual: 296,
+          dataNasc: nascExemplo
+        }
+      ],
+      registrosDiarios: [
+        { id: idBase + 3, data: hoje, loteId, ovosBons: 272, ovosDefeito: 4, mortalidade: 0, racaoKg: 32.5, obs: 'Ótima postura hoje' },
+        { id: idBase + 2, data: ontem, loteId, ovosBons: 268, ovosDefeito: 6, mortalidade: 0, racaoKg: 32.5, obs: 'Postura estável' },
+        { id: idBase + 1, data: anteontem, loteId, ovosBons: 261, ovosDefeito: 5, mortalidade: 1, racaoKg: 32.8, obs: '' }
+      ],
+      estoque: [
+        { id: 1, nome: 'Milho Moído', qtdKg: 800, pb: 8.5, ca: 0.03, em: 3350, custoKg: 1.35, pctMistura: 62 },
+        { id: 2, nome: 'Farelo de Soja 45%', qtdKg: 350, pb: 45.0, ca: 0.25, em: 2250, custoKg: 2.60, pctMistura: 24 },
+        { id: 3, nome: 'Calcário Calcítico', qtdKg: 150, pb: 0, ca: 38.0, em: 0, custoKg: 0.45, pctMistura: 9.5 },
+        { id: 4, nome: 'Núcleo Postura 4,5%', qtdKg: 100, pb: 0, ca: 6.0, em: 0, custoKg: 5.80, pctMistura: 4.5 }
+      ],
+      manejos: [
+        {
+          id: 101,
+          data: addDias(hoje, 2),
+          loteId,
+          tipo: 'Vacinação',
+          descricao: 'Reforço Newcastle + Bronquite (via água de bebida)',
+          concluido: false
+        }
+      ],
+      clientes: [
+        { id: cli1, nome: 'Mercado Bom Preço', tel: '(67) 99911-2233', tipo: 'Mercado / Mercearia', end: 'Av. Brasil, 450 - Centro', precoPadrao: 21.00, obs: 'Entrega toda terça e sexta' },
+        { id: cli2, nome: 'Padaria Pão Dourado', tel: '(67) 99822-4455', tipo: 'Padaria / Restaurante', end: 'Rua das Flores, 120', precoPadrao: 22.00, obs: 'Pagamento quinzenal' }
+      ],
+      vendas: [
+        { id: idBase + 20, data: ontem, clienteId: cli1, unidade: 'cartela', qtd: 10, totalOvos: 300, precoUnit: 21.00, valorTotal: 210.00, pgto: 'Pix', status: 'pago' },
+        { id: idBase + 21, data: hoje, clienteId: cli2, unidade: 'cartela', qtd: 8, totalOvos: 240, precoUnit: 22.00, valorTotal: 176.00, pgto: 'A Prazo / Fiado', status: 'pendente' }
+      ],
+      despesas: [
+        { id: idBase + 30, data: anteontem, categoria: 'Ração / Insumos', descricao: 'Reposição parcial de núcleo e calcário', valor: 115.00 },
+        { id: idBase + 31, data: ontem, categoria: 'Embalagens (Cartelas)', descricao: '100 cartelas de papelão (30 un)', valor: 45.00 }
+      ]
+    };
+  }
+
+  let db = carregarDB();
+
+  function carregarDB() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      const init = criarDadosIniciais();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(init));
+      return init;
+    }
+    const parsed = JSON.parse(raw);
+    parsed.lotes = parsed.lotes || [];
+    parsed.registrosDiarios = parsed.registrosDiarios || [];
+    parsed.estoque = parsed.estoque || [];
+    parsed.manejos = parsed.manejos || [];
+    parsed.clientes = parsed.clientes || [];
+    parsed.vendas = parsed.vendas || [];
+    parsed.despesas = parsed.despesas || [];
+    return parsed;
+  }
+
+  function salvarDB() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    renderizarTudo();
+    if (window.avSyncSave) window.avSyncSave(db);
+  }
+  window.avApplyCloudData = function(cloudData) {
+    if (!cloudData || typeof cloudData !== 'object') throw new Error('Dados da nuvem inválidos.');
+    db = cloudData;
+    ['lotes','registrosDiarios','estoque','manejos','clientes','vendas','despesas'].forEach(k => { if (!Array.isArray(db[k])) db[k] = []; });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    renderizarTudo();
+  };
+
+  function resetarExemplo() {
+    if (confirm('Isso substituirá os dados atuais pelos dados de exemplo. Deseja continuar?')) {
+      localStorage.removeItem(STORAGE_KEY);
+      db = carregarDB();
+      salvarDB();
+    }
+  }
+
+  function abrirAba(abaId, btn) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + abaId).classList.add('active');
+    if (btn) {
+      btn.classList.add('active');
+    } else {
+      const targetBtn = document.querySelector(`nav button[data-tab="${abaId}"]`);
+      if (targetBtn) targetBtn.classList.add('active');
+    }
+  }
+
+  function calcularIdadeSemanas(dataNasc) {
+    const nasc = new Date(dataNasc + 'T00:00:00');
+    const hoje = new Date();
+    const dias = Math.floor((hoje - nasc) / (1000 * 60 * 60 * 24));
+    return Math.max(0, Math.floor(dias / 7));
+  }
+
+  function getFase(semanas) {
+    if (semanas <= 6) return { nome: 'Cria (Inicial)', badge: 'badge-blue', consumoG: 30 };
+    if (semanas <= 17) return { nome: 'Recria', badge: 'badge-yellow', consumoG: 65 };
+    if (semanas <= 45) return { nome: 'Postura Fase 1 (Pico)', badge: 'badge-green', consumoG: 110 };
+    return { nome: 'Postura Fase 2', badge: 'badge-green', consumoG: 112 };
+  }
+
+  function formatarDataBR(iso) {
+    if (!iso) return '-';
+    const [a, m, d] = iso.split('-');
+    return `${d}/${m}/${a}`;
+  }
+
+  function formatarMoeda(v) {
+    return (v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+
+  function salvarLote(e) {
+    e.preventDefault();
+    const qtd = parseInt(document.getElementById('lote-qtd').value);
+    db.lotes.push({
+      id: Date.now(),
+      nome: document.getElementById('lote-nome').value.trim(),
+      linhagem: document.getElementById('lote-linhagem').value,
+      qtdInicial: qtd,
+      qtdAtual: qtd,
+      dataNasc: document.getElementById('lote-nasc').value
+    });
+    e.target.reset();
+    salvarDB();
+  }
+
+  function ajustarMortalidadeLote(id) {
+    const lote = db.lotes.find(l => l.id === id);
+    if (!lote) return;
+    const baixa = parseInt(prompt(`Quantas aves deseja dar baixa (mortalidade/descarte) no lote "${lote.nome}"?`, '1'));
+    if (!isNaN(baixa) && baixa > 0) {
+      lote.qtdAtual = Math.max(0, lote.qtdAtual - baixa);
+      salvarDB();
+    }
+  }
+
+  function excluirLote(id) {
+    if (confirm('Excluir este lote?')) {
+      db.lotes = db.lotes.filter(l => l.id !== id);
+      salvarDB();
+    }
+  }
+
+  function salvarProducao(e) {
+    e.preventDefault();
+    const loteId = parseInt(document.getElementById('prod-lote').value);
+    const mort = parseInt(document.getElementById('prod-mort').value) || 0;
+    const lote = db.lotes.find(l => l.id === loteId);
+
+    if (lote && mort > 0) {
+      lote.qtdAtual = Math.max(0, lote.qtdAtual - mort);
+    }
+
+    db.registrosDiarios.unshift({
+      id: Date.now(),
+      data: document.getElementById('prod-data').value,
+      loteId: loteId,
+      ovosBons: parseInt(document.getElementById('prod-bons').value) || 0,
+      ovosDefeito: parseInt(document.getElementById('prod-defeito').value) || 0,
+      mortalidade: mort,
+      racaoKg: parseFloat(document.getElementById('prod-racao').value) || 0,
+      obs: document.getElementById('prod-obs').value.trim()
+    });
+
+    document.getElementById('prod-bons').value = 0;
+    document.getElementById('prod-defeito').value = 0;
+    document.getElementById('prod-mort').value = 0;
+    document.getElementById('prod-obs').value = '';
+    salvarDB();
+  }
+
+  function excluirProducao(id) {
+    if (confirm('Remover este registro diário?')) {
+      db.registrosDiarios = db.registrosDiarios.filter(r => r.id !== id);
+      salvarDB();
+    }
+  }
+
+  function salvarIngrediente(e) {
+    e.preventDefault();
+    db.estoque.push({
+      id: Date.now(),
+      nome: document.getElementById('ing-nome').value.trim(),
+      qtdKg: parseFloat(document.getElementById('ing-qtd').value) || 0,
+      pb: parseFloat(document.getElementById('ing-pb').value) || 0,
+      ca: parseFloat(document.getElementById('ing-ca').value) || 0,
+      em: parseFloat(document.getElementById('ing-em').value) || 0,
+      custoKg: parseFloat(document.getElementById('ing-custo').value) || 0,
+      pctMistura: 0
+    });
+    e.target.reset();
+    salvarDB();
+  }
+
+  function reporEstoque(id) {
+    const ing = db.estoque.find(i => i.id === id);
+    if (!ing) return;
+    const add = parseFloat(prompt(`Adicionar quantos kg de "${ing.nome}" ao estoque?`, '100'));
+    if (!isNaN(add) && add > 0) {
+      ing.qtdKg += add;
+      const valorEst = +(add * ing.custoKg).toFixed(2);
+      if (valorEst > 0 && confirm(`Deseja registrar automaticamente o custo de ${formatarMoeda(valorEst)} nas Despesas da Granja?`)) {
+        db.despesas.unshift({
+          id: Date.now(),
+          data: getHojeISO(),
+          categoria: 'Ração / Insumos',
+          descricao: `Compra de ${add} kg de ${ing.nome}`,
+          valor: valorEst
+        });
+      }
+      salvarDB();
+    }
+  }
+
+  function excluirIngrediente(id) {
+    if (confirm('Remover ingrediente do estoque?')) {
+      db.estoque = db.estoque.filter(i => i.id !== id);
+      salvarDB();
+    }
+  }
+
+  function atualizarPctMistura(id, valor) {
+    const ing = db.estoque.find(i => i.id === id);
+    if (ing) {
+      ing.pctMistura = parseFloat(valor) || 0;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      if (window.avSyncSave) window.avSyncSave(db);
+      calcularMistura();
+    }
+  }
+
+  function calcularMistura() {
+    const totalKg = parseFloat(document.getElementById('calc-total-kg').value) || 0;
+    const faseKey = document.getElementById('calc-fase').value;
+    const meta = metasNutricionais[faseKey];
+
+    let somaPct = 0, pbTotal = 0, caTotal = 0, emTotal = 0, custoTotal = 0;
+
+    db.estoque.forEach(ing => {
+      const pct = ing.pctMistura || 0;
+      somaPct += pct;
+      pbTotal += (ing.pb * pct) / 100;
+      caTotal += (ing.ca * pct) / 100;
+      emTotal += (ing.em * pct) / 100;
+      custoTotal += (ing.custoKg * pct) / 100;
+
+      const spanQtd = document.getElementById(`mix-kg-${ing.id}`);
+      if (spanQtd) {
+        spanQtd.textContent = ((totalKg * pct) / 100).toFixed(2) + ' kg';
+      }
+    });
+
+    const resDiv = document.getElementById('resultado-mistura');
+    const pctOk = Math.abs(somaPct - 100) < 0.05;
+    const pbDiff = (pbTotal - meta.pb).toFixed(2);
+    const caDiff = (caTotal - meta.ca).toFixed(2);
+
+    resDiv.innerHTML = `
+      <div>
+        <div class="kpi-label">Soma da Fórmula</div>
+        <div style="font-size:1.25rem; font-weight:700; color:${pctOk ? '#166534' : '#dc2626'};">
+          ${somaPct.toFixed(1)}% ${pctOk ? '✔' : '(Ajuste p/ 100%)'}
+        </div>
+      </div>
+      <div>
+        <div class="kpi-label">Proteína (Meta: ${meta.pb}%)</div>
+        <div style="font-size:1.25rem; font-weight:700;">
+          ${pbTotal.toFixed(2)}% <small style="color:${Math.abs(pbDiff) <= 0.8 ? '#166534' : '#b45309'}">(${pbDiff >= 0 ? '+' : ''}${pbDiff}%)</small>
+        </div>
+      </div>
+      <div>
+        <div class="kpi-label">Cálcio (Meta: ${meta.ca}%)</div>
+        <div style="font-size:1.25rem; font-weight:700;">
+          ${caTotal.toFixed(2)}% <small style="color:${Math.abs(caDiff) <= 0.4 ? '#166534' : '#b45309'}">(${caDiff >= 0 ? '+' : ''}${caDiff}%)</small>
+        </div>
+      </div>
+      <div>
+        <div class="kpi-label">Energia (Meta: ${meta.em})</div>
+        <div style="font-size:1.25rem; font-weight:700;">${Math.round(emTotal)} kcal/kg</div>
+      </div>
+      <div>
+        <div class="kpi-label">Custo Estimado</div>
+        <div style="font-size:1.25rem; font-weight:700; color:#1b5e20;">R$ ${custoTotal.toFixed(2)} / kg</div>
+        <small>Batida (${totalKg}kg): R$ ${(custoTotal * totalKg).toFixed(2)}</small>
+      </div>
+    `;
+  }
+
+  function produzirMisturaEstoque() {
+    const totalKg = parseFloat(document.getElementById('calc-total-kg').value) || 0;
+    const somaPct = db.estoque.reduce((acc, i) => acc + (i.pctMistura || 0), 0);
+    if (Math.abs(somaPct - 100) > 0.1) {
+      alert('A soma das porcentagens da ração deve ser exatamente 100% antes de dar baixa no estoque.');
+      return;
+    }
+
+    for (const ing of db.estoque) {
+      const necessario = (totalKg * (ing.pctMistura || 0)) / 100;
+      if (ing.qtdKg < necessario) {
+        alert(`Estoque insuficiente de "${ing.nome}". Necessário: ${necessario.toFixed(1)}kg | Disponível: ${ing.qtdKg.toFixed(1)}kg.`);
+        return;
+      }
+    }
+
+    if (confirm(`Confirmar produção de ${totalKg} kg de ração e dar baixa nos ingredientes do estoque?`)) {
+      db.estoque.forEach(ing => {
+        const necessario = (totalKg * (ing.pctMistura || 0)) / 100;
+        ing.qtdKg = Math.max(0, +(ing.qtdKg - necessario).toFixed(2));
+      });
+      salvarDB();
+      alert('Baixa realizada no estoque com sucesso!');
+    }
+  }
+
+  function salvarManejo(e) {
+    e.preventDefault();
+    db.manejos.push({
+      id: Date.now(),
+      data: document.getElementById('man-data').value,
+      loteId: parseInt(document.getElementById('man-lote').value),
+      tipo: document.getElementById('man-tipo').value,
+      descricao: document.getElementById('man-desc').value.trim(),
+      concluido: false
+    });
+    document.getElementById('man-desc').value = '';
+    salvarDB();
+  }
+
+  function alternarManejo(id) {
+    const m = db.manejos.find(x => x.id === id);
+    if (m) {
+      m.concluido = !m.concluido;
+      salvarDB();
+    }
+  }
+
+  function excluirManejo(id) {
+    db.manejos = db.manejos.filter(x => x.id !== id);
+    salvarDB();
+  }
+
+  function gerarProtocoloSugerido() {
+    const loteId = parseInt(document.getElementById('man-lote-auto').value);
+    const lote = db.lotes.find(l => l.id === loteId);
+    if (!lote) return;
+
+    const protocolo = [
+      { dias: 7, tipo: 'Vacinação', desc: '1ª dose Newcastle + Bronquite Infecciosa (ocular/água)' },
+      { dias: 14, tipo: 'Vacinação', desc: 'Gumboro (Doença Infecciosa da Bursa)' },
+      { dias: 35, tipo: 'Vacinação', desc: 'Bouba Aviária (membrana da asa)' },
+      { dias: 49, tipo: 'Troca de Ração', desc: 'Mudar ração Cria para Recria (7 semanas)' },
+      { dias: 70, tipo: 'Debicagem / Pesagem', desc: 'Pesagem amostral do lote (10 semanas)' },
+      { dias: 112, tipo: 'Programa de Luz', desc: 'Iniciar estímulo luminoso progressivo até 16h/dia (16 semanas)' },
+      { dias: 126, tipo: 'Troca de Ração', desc: 'Mudar para Ração Postura Fase 1 (18 semanas)' }
+    ];
+
+    protocolo.forEach((p, idx) => {
+      db.manejos.push({
+        id: Date.now() + idx,
+        data: addDias(lote.dataNasc, p.dias),
+        loteId: lote.id,
+        tipo: p.tipo,
+        descricao: p.desc + ' [Sugestão]',
+        concluido: false
+      });
+    });
+
+    salvarDB();
+    alert(`Cronograma padrão gerado para "${lote.nome}"! Confirme as datas e vacinas com um veterinário.`);
+  }
+
+  function salvarCliente(e) {
+    e.preventDefault();
+    db.clientes.push({
+      id: Date.now(),
+      nome: document.getElementById('cli-nome').value.trim(),
+      tel: document.getElementById('cli-tel').value.trim(),
+      tipo: document.getElementById('cli-tipo').value,
+      end: document.getElementById('cli-end').value.trim(),
+      precoPadrao: parseFloat(document.getElementById('cli-preco').value) || 0,
+      obs: document.getElementById('cli-obs').value.trim()
+    });
+    e.target.reset();
+    salvarDB();
+  }
+
+  function excluirCliente(id) {
+    if (confirm('Remover este cliente do cadastro?')) {
+      db.clientes = db.clientes.filter(c => c.id !== id);
+      salvarDB();
+    }
+  }
+
+  function aoSelecionarClienteVenda() {
+    const cliId = parseInt(document.getElementById('venda-cliente').value);
+    const cli = db.clientes.find(c => c.id === cliId);
+    if (cli && cli.precoPadrao > 0) {
+      document.getElementById('venda-preco').value = cli.precoPadrao.toFixed(2);
+      atualizarPreviewVenda();
+    }
+  }
+
+  function venderParaCliente(clienteId) {
+    abrirAba('vendas');
+    document.getElementById('venda-cliente').value = clienteId;
+    aoSelecionarClienteVenda();
+    document.getElementById('venda-qtd').focus();
+  }
+
+  function atualizarPreviewVenda() {
+    const unidade = document.getElementById('venda-unidade').value;
+    const qtd = parseInt(document.getElementById('venda-qtd').value) || 0;
+    const preco = parseFloat(document.getElementById('venda-preco').value) || 0;
+    const totalOvos = qtd * fatoresUnidade[unidade].fator;
+    const totalValor = qtd * preco;
+    document.getElementById('venda-preview').textContent =
+      `Resumo: ${totalOvos.toLocaleString('pt-BR')} ovos — Valor Total: ${formatarMoeda(totalValor)}`;
+  }
+
+  function getSaldoOvos() {
+    const coletadosBons = db.registrosDiarios.reduce((s, r) => s + r.ovosBons, 0);
+    const vendidos = db.vendas.reduce((s, v) => s + v.totalOvos, 0);
+    return coletadosBons - vendidos;
+  }
+
+  function salvarVenda(e) {
+    e.preventDefault();
+    const clienteId = parseInt(document.getElementById('venda-cliente').value);
+    if (!clienteId) {
+      alert('Cadastre e selecione um cliente antes de lançar a venda.');
+      return;
+    }
+
+    const unidade = document.getElementById('venda-unidade').value;
+    const qtd = parseInt(document.getElementById('venda-qtd').value) || 0;
+    const precoUnit = parseFloat(document.getElementById('venda-preco').value) || 0;
+    const totalOvos = qtd * fatoresUnidade[unidade].fator;
+    const valorTotal = +(qtd * precoUnit).toFixed(2);
+    const saldoAtual = getSaldoOvos();
+
+    if (totalOvos > saldoAtual) {
+      if (!confirm(`Atenção: O estoque calculado é de ${saldoAtual} ovos e você está vendendo ${totalOvos} ovos. Deseja registrar mesmo assim?`)) {
+        return;
+      }
+    }
+
+    db.vendas.unshift({
+      id: Date.now(),
+      data: document.getElementById('venda-data').value,
+      clienteId,
+      unidade,
+      qtd,
+      totalOvos,
+      precoUnit,
+      valorTotal,
+      pgto: document.getElementById('venda-pgto').value,
+      status: document.getElementById('venda-status').value
+    });
+
+    document.getElementById('venda-qtd').value = 1;
+    atualizarPreviewVenda();
+    salvarDB();
+  }
+
+  function receberVenda(id) {
+    const v = db.vendas.find(x => x.id === id);
+    if (v && confirm(`Confirmar recebimento de ${formatarMoeda(v.valorTotal)}?`)) {
+      v.status = 'pago';
+      salvarDB();
+    }
+  }
+
+  function excluirVenda(id) {
+    if (confirm('Excluir esta venda?')) {
+      db.vendas = db.vendas.filter(v => v.id !== id);
+      salvarDB();
+    }
+  }
+
+  function copiarRecibo(id) {
+    const v = db.vendas.find(x => x.id === id);
+    if (!v) return;
+    const cli = db.clientes.find(c => c.id === v.clienteId);
+    const uInfo = fatoresUnidade[v.unidade];
+    const texto = `🐔 *COMPROVANTE DE VENDA - OVOS FRESCOS*\n` +
+      `📅 Data: ${formatarDataBR(v.data)}\n` +
+      `👤 Cliente: ${cli ? cli.nome : 'Consumidor'}\n` +
+      `🥚 Pedido: ${v.qtd} ${uInfo.label} (${v.totalOvos} ovos)\n` +
+      `💰 Valor Total: ${formatarMoeda(v.valorTotal)}\n` +
+      `💳 Pagamento: ${v.pgto} (${v.status === 'pago' ? 'PAGO ✔' : 'A RECEBER ⏳'})`;
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(texto)
+        .then(() => alert('Recibo copiado! Agora é só colar no WhatsApp do cliente.'))
+        .catch(() => prompt('Copie o recibo abaixo:', texto));
+    } else {
+      prompt('Copie o recibo abaixo:', texto);
+    }
+  }
+
+  function salvarDespesa(e) {
+    e.preventDefault();
+    db.despesas.unshift({
+      id: Date.now(),
+      data: document.getElementById('desp-data').value,
+      categoria: document.getElementById('desp-cat').value,
+      descricao: document.getElementById('desp-desc').value.trim(),
+      valor: parseFloat(document.getElementById('desp-valor').value) || 0
+    });
+    document.getElementById('desp-desc').value = '';
+    document.getElementById('desp-valor').value = '';
+    salvarDB();
+  }
+
+  function excluirDespesa(id) {
+    if (confirm('Remover esta despesa?')) {
+      db.despesas = db.despesas.filter(d => d.id !== id);
+      salvarDB();
+    }
+  }
+
+  function imprimirRelatorio() {
+    const hoje = getHojeISO();
+    const totalAves = db.lotes.reduce((s, l) => s + l.qtdAtual, 0);
+    const totalOvosBons = db.registrosDiarios.reduce((s, r) => s + r.ovosBons, 0);
+    const totalReceita = db.vendas.filter(v => v.status === 'pago').reduce((s, v) => s + v.valorTotal, 0);
+    const totalAReceber = db.vendas.filter(v => v.status === 'pendente').reduce((s, v) => s + v.valorTotal, 0);
+    const totalDespesas = db.despesas.reduce((s, d) => s + d.valor, 0);
+    const lucro = totalReceita - totalDespesas;
+
+    const devedores = db.clientes.map(c => {
+      const pend = db.vendas.filter(v => v.clienteId === c.id && v.status === 'pendente').reduce((s, v) => s + v.valorTotal, 0);
+      return { nome: c.nome, tel: c.tel, pend };
+    }).filter(x => x.pend > 0);
+
+    document.getElementById('print-area').innerHTML = `
+      <div class="print-title">🐔 AviGestão Pro — Relatório Gerencial da Granja (${formatarDataBR(hoje)})</div>
+
+      <div class="print-section">
+        <h3>1. Resumo Geral e Financeiro</h3>
+        <div class="print-grid">
+          <div class="print-box"><small>Poedeiras Ativas</small><strong>${totalAves} aves (${db.lotes.length} lotes)</strong></div>
+          <div class="print-box"><small>Estoque de Ovos</small><strong>${getSaldoOvos()} ovos</strong></div>
+          <div class="print-box"><small>Receita Recebida</small><strong>${formatarMoeda(totalReceita)}</strong></div>
+          <div class="print-box"><small>A Receber (Fiado)</small><strong>${formatarMoeda(totalAReceber)}</strong></div>
+          <div class="print-box"><small>Total Despesas</small><strong>${formatarMoeda(totalDespesas)}</strong></div>
+          <div class="print-box"><small>Lucro Líquido Real</small><strong>${formatarMoeda(lucro)}</strong></div>
+          <div class="print-box"><small>Ovos Bons Produzidos</small><strong>${totalOvosBons} ovos</strong></div>
+          <div class="print-box"><small>Manejos Pendentes</small><strong>${db.manejos.filter(m => !m.concluido).length} tarefa(s)</strong></div>
+        </div>
+      </div>
+
+      <div class="print-section">
+        <h3>2. Situação dos Lotes</h3>
+        <table>
+          <thead><tr><th>Lote</th><th>Linhagem</th><th>Idade</th><th>Fase</th><th>Aves Vivas</th></tr></thead>
+          <tbody>
+            ${db.lotes.map(l => {
+              const sem = calcularIdadeSemanas(l.dataNasc);
+              return `<tr><td>${esc(l.nome)}</td><td>${esc(l.linhagem)}</td><td>${sem} sem</td><td>${getFase(sem).nome}</td><td>${l.qtdAtual}</td></tr>`;
+            }).join('') || '<tr><td colspan="5">Nenhum lote cadastrado</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="print-section">
+        <h3>3. Clientes com Valores a Receber</h3>
+        <table>
+          <thead><tr><th>Cliente</th><th>Telefone</th><th>Valor em Aberto</th></tr></thead>
+          <tbody>
+            ${devedores.map(d => `<tr><td>${esc(d.nome)}</td><td>${esc(d.tel || '-')}</td><td>${formatarMoeda(d.pend)}</td></tr>`).join('') || '<tr><td colspan="3">Nenhum valor em aberto!</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="print-section">
+        <h3>4. Últimas Despesas Lançadas</h3>
+        <table>
+          <thead><tr><th>Data</th><th>Categoria</th><th>Descrição</th><th>Valor</th></tr></thead>
+          <tbody>
+            ${db.despesas.slice(0, 15).map(d => `<tr><td>${formatarDataBR(d.data)}</td><td>${esc(d.categoria)}</td><td>${esc(d.descricao)}</td><td>${formatarMoeda(d.valor)}</td></tr>`).join('') || '<tr><td colspan="4">Sem despesas</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    `;
+
+    window.print();
+  }
+
+  function exportarDados() {
+    const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `avigestao_backup_${getHojeISO()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importarDados(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (parsed.lotes && parsed.estoque) {
+          parsed.clientes = parsed.clientes || [];
+          parsed.vendas = parsed.vendas || [];
+          parsed.despesas = parsed.despesas || [];
+          db = parsed;
+          salvarDB();
+          alert('Backup importado com sucesso!');
+        } else {
+          alert('Arquivo inválido.');
+        }
+      } catch {
+        alert('Erro ao ler o arquivo JSON.');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function renderizarTudo() {
+    const hoje = getHojeISO();
+
+    const optionsLotes = db.lotes.length
+      ? db.lotes.map(l => `<option value="${l.id}">${esc(l.nome)} (${l.qtdAtual} aves)</option>`).join('')
+      : '<option value="">Cadastre um lote primeiro</option>';
+
+    document.getElementById('prod-lote').innerHTML = optionsLotes;
+    document.getElementById('man-lote').innerHTML = optionsLotes;
+    document.getElementById('man-lote-auto').innerHTML = optionsLotes;
+
+    const selectCli = document.getElementById('venda-cliente');
+    const cliAtual = selectCli.value;
+    selectCli.innerHTML = db.clientes.length
+      ? db.clientes.map(c => `<option value="${c.id}">${esc(c.nome)} (${esc(c.tipo)})</option>`).join('')
+      : '<option value="">Cadastre um cliente na aba Clientes</option>';
+    if (cliAtual && db.clientes.some(c => String(c.id) === cliAtual)) {
+      selectCli.value = cliAtual;
+    }
+
+    if (!document.getElementById('prod-data').value) document.getElementById('prod-data').value = hoje;
+    if (!document.getElementById('man-data').value) document.getElementById('man-data').value = hoje;
+    if (!document.getElementById('venda-data').value) document.getElementById('venda-data').value = hoje;
+    if (!document.getElementById('desp-data').value) document.getElementById('desp-data').value = hoje;
+
+    const totalAves = db.lotes.reduce((s, l) => s + l.qtdAtual, 0);
+    const regsHoje = db.registrosDiarios.filter(r => r.data === hoje);
+    const ovosHoje = regsHoje.reduce((s, r) => s + r.ovosBons + r.ovosDefeito, 0);
+    const taxaPostura = totalAves > 0 ? ((ovosHoje / totalAves) * 100).toFixed(1) : '0.0';
+
+    let racaoDiaTotalKg = 0;
+    db.lotes.forEach(l => {
+      const sem = calcularIdadeSemanas(l.dataNasc);
+      const fase = getFase(sem);
+      racaoDiaTotalKg += (l.qtdAtual * fase.consumoG) / 1000;
+    });
+
+    const saldoOvos = getSaldoOvos();
+    const cartelasSaldo = Math.floor(Math.max(0, saldoOvos) / 30);
+    const totalPago = db.vendas.filter(v => v.status === 'pago').reduce((s, v) => s + v.valorTotal, 0);
+    const totalPendente = db.vendas.filter(v => v.status === 'pendente').reduce((s, v) => s + v.valorTotal, 0);
+    const totalDespesas = db.despesas.reduce((s, d) => s + d.valor, 0);
+    const lucroLiquido = totalPago - totalDespesas;
+    const manejosPendentes = db.manejos.filter(m => !m.concluido);
+
+    document.getElementById('kpi-aves').textContent = totalAves.toLocaleString('pt-BR');
+    document.getElementById('kpi-lotes').textContent = `${db.lotes.length} lote(s) ativo(s)`;
+    document.getElementById('kpi-ovos-hoje').textContent = ovosHoje.toLocaleString('pt-BR');
+    document.getElementById('kpi-taxa-postura').textContent = `Taxa de postura hoje: ${taxaPostura}%`;
+    document.getElementById('kpi-estoque-ovos').textContent = saldoOvos.toLocaleString('pt-BR');
+    document.getElementById('kpi-estoque-cartelas').textContent = `${cartelasSaldo} cartela(s) de 30 un`;
+    const kpiLucroEl = document.getElementById('kpi-lucro');
+    kpiLucroEl.textContent = formatarMoeda(lucroLiquido);
+    kpiLucroEl.style.color = lucroLiquido >= 0 ? '#166534' : '#dc2626';
+    document.getElementById('kpi-a-receber').textContent = `A receber: ${formatarMoeda(totalPendente)}`;
+    document.getElementById('kpi-racao-dia').textContent = `${racaoDiaTotalKg.toFixed(1)} kg`;
+    document.getElementById('kpi-manejos').textContent = `${manejosPendentes.length} manejo(s) pendente(s)`;
+
+    const ultReg = db.registrosDiarios[0];
+    let alertaZooHtml = '';
+    if (ultReg) {
+      const totU = ultReg.ovosBons + ultReg.ovosDefeito;
+      const pctDef = totU > 0 ? (ultReg.ovosDefeito / totU) * 100 : 0;
+      if (pctDef > 3) {
+        alertaZooHtml += `<div class="alert alert-danger">🥚 <strong>Atenção à Qualidade da Casca:</strong> O último registro (${formatarDataBR(ultReg.data)}) apresentou <strong>${pctDef.toFixed(1)}%</strong> de ovos trincados/sujos (ideal &lt; 3%). Verifique o nível de Cálcio da ração e a frequência de coleta.</div>`;
+      }
+    }
+    const estoqueBaixo = db.estoque.filter(i => i.qtdKg < 50);
+    if (estoqueBaixo.length > 0) {
+      alertaZooHtml += `<div class="alert alert-warn">🌾 <strong>Estoque de Ração Baixo:</strong> ${estoqueBaixo.map(i => `${esc(i.nome)} (${i.qtdKg}kg)`).join(', ')}.</div>`;
+    }
+    document.getElementById('dash-alertas-zootecnicos').innerHTML = alertaZooHtml;
+
+    document.getElementById('v-kpi-estoque').textContent = `${saldoOvos.toLocaleString('pt-BR')} ovos`;
+    document.getElementById('v-kpi-cartelas').textContent = `${cartelasSaldo} cartela(s) de 30 un`;
+    document.getElementById('v-kpi-pago').textContent = formatarMoeda(totalPago);
+    document.getElementById('v-kpi-pendente').textContent = formatarMoeda(totalPendente);
+
+    const totalOvosBonsProd = db.registrosDiarios.reduce((s, r) => s + r.ovosBons, 0);
+    const cartelasProd = totalOvosBonsProd / 30;
+    const custoPorCartela = cartelasProd > 0 ? totalDespesas / cartelasProd : 0;
+    const margem = totalPago > 0 ? ((lucroLiquido / totalPago) * 100).toFixed(1) : '0.0';
+
+    document.getElementById('fin-kpi-receita').textContent = formatarMoeda(totalPago);
+    document.getElementById('fin-kpi-despesa').textContent = formatarMoeda(totalDespesas);
+    const finLucroEl = document.getElementById('fin-kpi-lucro');
+    finLucroEl.textContent = formatarMoeda(lucroLiquido);
+    finLucroEl.style.color = lucroLiquido >= 0 ? '#166534' : '#dc2626';
+    document.getElementById('fin-kpi-margem').textContent = `Margem líquida: ${margem}%`;
+    document.getElementById('fin-kpi-custo-cartela').textContent = formatarMoeda(custoPorCartela);
+
+    const ultimosRegs = [...db.registrosDiarios].slice(0, 7).reverse();
+    document.getElementById('dash-chart').innerHTML = ultimosRegs.length
+      ? ultimosRegs.map(r => {
+          const lote = db.lotes.find(l => l.id === r.loteId);
+          const avesRef = lote && lote.qtdAtual > 0 ? lote.qtdAtual : totalAves;
+          const totalOvos = r.ovosBons + r.ovosDefeito;
+          const pct = avesRef > 0 ? Math.min(100, (totalOvos / avesRef) * 100) : 0;
+          return `
+            <div class="chart-col">
+              <div class="chart-val">${pct.toFixed(0)}%</div>
+              <div class="chart-bar" style="height:${Math.max(8, pct)}%;" title="${totalOvos} ovos"></div>
+              <div class="chart-lbl">${formatarDataBR(r.data).slice(0, 5)}</div>
+            </div>
+          `;
+        }).join('')
+      : '<p style="color:var(--muted);">Lance coletas diárias para visualizar o gráfico de postura.</p>';
+
+    document.getElementById('dash-lotes-body').innerHTML = db.lotes.map(l => {
+      const sem = calcularIdadeSemanas(l.dataNasc);
+      const fase = getFase(sem);
+      const consKg = ((l.qtdAtual * fase.consumoG) / 1000).toFixed(1);
+      return `
+        <tr>
+          <td><strong>${esc(l.nome)}</strong></td>
+          <td>${esc(l.linhagem)}</td>
+          <td>${l.qtdAtual}</td>
+          <td>${sem} sem</td>
+          <td><span class="badge ${fase.badge}">${fase.nome}</span></td>
+          <td>${consKg} kg/dia</td>
+        </tr>
+      `;
+    }).join('') || '<tr><td colspan="6">Nenhum lote cadastrado.</td></tr>';
+
+    const alertasHtml = manejosPendentes
+      .sort((a, b) => a.data.localeCompare(b.data))
+      .slice(0, 5)
+      .map(m => {
+        const lote = db.lotes.find(l => l.id === m.loteId);
+        const atrasado = m.data < hoje;
+        return `
+          <div class="alert ${atrasado ? 'alert-warn' : 'alert-info'}">
+            <strong>${formatarDataBR(m.data)}</strong> — [${esc(m.tipo)}] ${lote ? esc(lote.nome) : ''}: ${esc(m.descricao)}
+            ${atrasado ? '<strong>(ATRASADO)</strong>' : ''}
+          </div>
+        `;
+      }).join('');
+    document.getElementById('dash-alertas').innerHTML = alertasHtml || '<div class="alert alert-ok">Tudo em dia! Nenhum manejo pendente.</div>';
+
+    document.getElementById('tabela-lotes').innerHTML = db.lotes.map(l => {
+      const sem = calcularIdadeSemanas(l.dataNasc);
+      const fase = getFase(sem);
+      const mortPct = l.qtdInicial > 0 ? (((l.qtdInicial - l.qtdAtual) / l.qtdInicial) * 100).toFixed(1) : '0.0';
+      return `
+        <tr>
+          <td><strong>${esc(l.nome)}</strong></td>
+          <td>${esc(l.linhagem)}</td>
+          <td>${formatarDataBR(l.dataNasc)}</td>
+          <td>${sem} semanas</td>
+          <td><span class="badge ${fase.badge}">${fase.nome}</span></td>
+          <td>${l.qtdInicial}</td>
+          <td><strong>${l.qtdAtual}</strong></td>
+          <td>${mortPct}%</td>
+          <td>
+            <button class="btn btn-accent btn-sm" onclick="ajustarMortalidadeLote(${l.id})">- Baixa</button>
+            <button class="btn btn-danger btn-sm" onclick="excluirLote(${l.id})">Excluir</button>
+          </td>
+        </tr>
+      `;
+    }).join('') || '<tr><td colspan="9">Nenhum lote cadastrado.</td></tr>';
+
+    document.getElementById('tabela-producao').innerHTML = db.registrosDiarios.map(r => {
+      const lote = db.lotes.find(l => l.id === r.loteId);
+      const totalOvos = r.ovosBons + r.ovosDefeito;
+      const taxa = lote && lote.qtdAtual > 0 ? ((totalOvos / lote.qtdAtual) * 100).toFixed(1) + '%' : '-';
+      const defPct = totalOvos > 0 ? ((r.ovosDefeito / totalOvos) * 100).toFixed(1) : '0.0';
+      const gPorAve = lote && lote.qtdAtual > 0 ? Math.round((r.racaoKg * 1000) / lote.qtdAtual) + 'g/ave' : '-';
+      return `
+        <tr>
+          <td>${formatarDataBR(r.data)}</td>
+          <td>${lote ? esc(lote.nome) : 'Lote removido'}</td>
+          <td>${r.ovosBons}</td>
+          <td>${r.ovosDefeito} <small class="${parseFloat(defPct) > 3 ? 'badge badge-red' : ''}">(${defPct}%)</small></td>
+          <td><strong>${totalOvos}</strong></td>
+          <td><span class="badge badge-green">${taxa}</span></td>
+          <td>${r.racaoKg} kg <small style="color:var(--muted);">(${gPorAve})</small></td>
+          <td>${r.mortalidade}</td>
+          <td>${esc(r.obs || '-')}</td>
+          <td><button class="btn btn-danger btn-sm" onclick="excluirProducao(${r.id})">X</button></td>
+        </tr>
+      `;
+    }).join('') || '<tr><td colspan="10">Nenhum lançamento diário ainda.</td></tr>';
+
+    document.getElementById('tabela-formulacao').innerHTML = db.estoque.map(ing => `
+      <tr>
+        <td><strong>${esc(ing.nome)}</strong></td>
+        <td>${ing.qtdKg.toFixed(1)} kg</td>
+        <td>${ing.pb}%</td>
+        <td>${ing.ca}%</td>
+        <td>${ing.em}</td>
+        <td style="width:120px;">
+          <input type="number" step="0.1" min="0" max="100" value="${ing.pctMistura || 0}"
+            oninput="atualizarPctMistura(${ing.id}, this.value)" />
+        </td>
+        <td><strong id="mix-kg-${ing.id}">0 kg</strong></td>
+      </tr>
+    `).join('');
+    calcularMistura();
+
+    document.getElementById('tabela-estoque').innerHTML = db.estoque.map(ing => `
+      <tr>
+        <td><strong>${esc(ing.nome)}</strong></td>
+        <td><span class="badge ${ing.qtdKg < 50 ? 'badge-red' : 'badge-green'}">${ing.qtdKg.toFixed(1)} kg</span></td>
+        <td>${ing.pb}%</td>
+        <td>${ing.ca}%</td>
+        <td>${ing.em}</td>
+        <td>R$ ${ing.custoKg.toFixed(2)}</td>
+        <td>
+          <button class="btn btn-info btn-sm" onclick="reporEstoque(${ing.id})">+ Repor</button>
+          <button class="btn btn-danger btn-sm" onclick="excluirIngrediente(${ing.id})">Excluir</button>
+        </td>
+      </tr>
+    `).join('');
+
+    const manejosOrdenados = [...db.manejos].sort((a, b) => a.data.localeCompare(b.data));
+    document.getElementById('tabela-manejos').innerHTML = manejosOrdenados.map(m => {
+      const lote = db.lotes.find(l => l.id === m.loteId);
+      return `
+        <tr style="${m.concluido ? 'opacity:0.6;' : ''}">
+          <td>${formatarDataBR(m.data)}</td>
+          <td>${lote ? esc(lote.nome) : '-'}</td>
+          <td>${esc(m.tipo)}</td>
+          <td>${esc(m.descricao)}</td>
+          <td>
+            <span class="badge ${m.concluido ? 'badge-green' : 'badge-yellow'}">
+              ${m.concluido ? 'Concluído' : 'Pendente'}
+            </span>
+          </td>
+          <td>
+            <button class="btn btn-primary btn-sm" onclick="alternarManejo(${m.id})">
+              ${m.concluido ? 'Reabrir' : '✔ Concluir'}
+            </button>
+            <button class="btn btn-danger btn-sm" onclick="excluirManejo(${m.id})">X</button>
+          </td>
+        </tr>
+      `;
+    }).join('') || '<tr><td colspan="6">Nenhum manejo agendado.</td></tr>';
+
+    const termoCli = (document.getElementById('busca-cliente').value || '').toLowerCase();
+    const clientesFiltrados = db.clientes.filter(c =>
+      c.nome.toLowerCase().includes(termoCli) || (c.tel || '').toLowerCase().includes(termoCli)
+    );
+    document.getElementById('tabela-clientes').innerHTML = clientesFiltrados.map(c => {
+      const vendasCli = db.vendas.filter(v => v.clienteId === c.id);
+      const totalComprado = vendasCli.reduce((s, v) => s + v.valorTotal, 0);
+      const emAberto = vendasCli.filter(v => v.status === 'pendente').reduce((s, v) => s + v.valorTotal, 0);
+      const zapNums = (c.tel || '').replace(/\D/g, '');
+      const zapLink = zapNums.length >= 10
+        ? `<a href="https://wa.me/55${zapNums}" target="_blank" class="btn btn-primary btn-sm">WhatsApp</a>`
+        : '';
+
+      return `
+        <tr>
+          <td>
+            <strong>${esc(c.nome)}</strong>
+            ${c.obs ? `<br><small style="color:var(--muted);">${esc(c.obs)}</small>` : ''}
+          </td>
+          <td><span class="badge badge-purple">${esc(c.tipo)}</span></td>
+          <td>${esc(c.tel || '-')} ${zapLink}</td>
+          <td>
+            ${esc(c.end || '-')}
+            ${c.precoPadrao > 0 ? `<br><small style="color:var(--primary);font-weight:600;">Preço comb.: ${formatarMoeda(c.precoPadrao)}</small>` : ''}
+          </td>
+          <td><strong>${formatarMoeda(totalComprado)}</strong></td>
+          <td>
+            <span class="badge ${emAberto > 0 ? 'badge-red' : 'badge-green'}">
+              ${formatarMoeda(emAberto)}
+            </span>
+          </td>
+          <td>
+            <button class="btn btn-accent btn-sm" onclick="venderParaCliente(${c.id})">💰 Vender</button>
+            <button class="btn btn-danger btn-sm" onclick="excluirCliente(${c.id})">Excluir</button>
+          </td>
+        </tr>
+      `;
+    }).join('') || '<tr><td colspan="7">Nenhum cliente encontrado.</td></tr>';
+
+    const filtroV = document.getElementById('filtro-vendas').value;
+    const vendasFiltradas = db.vendas.filter(v => filtroV === 'todas' || v.status === filtroV);
+    document.getElementById('tabela-vendas').innerHTML = vendasFiltradas.map(v => {
+      const cli = db.clientes.find(c => c.id === v.clienteId);
+      const uInfo = fatoresUnidade[v.unidade] || { label: v.unidade };
+      const isPago = v.status === 'pago';
+      return `
+        <tr>
+          <td>${formatarDataBR(v.data)}</td>
+          <td><strong>${cli ? esc(cli.nome) : 'Cliente removido'}</strong></td>
+          <td>${v.qtd} ${uInfo.label} (${formatarMoeda(v.precoUnit)})</td>
+          <td>${v.totalOvos} ovos</td>
+          <td><strong>${formatarMoeda(v.valorTotal)}</strong></td>
+          <td>${esc(v.pgto)}</td>
+          <td>
+            <span class="badge ${isPago ? 'badge-green' : 'badge-red'}">
+              ${isPago ? 'Pago' : 'A Receber'}
+            </span>
+          </td>
+          <td>
+            ${!isPago ? `<button class="btn btn-primary btn-sm" onclick="receberVenda(${v.id})">✔ Receber</button>` : ''}
+            <button class="btn btn-info btn-sm" onclick="copiarRecibo(${v.id})">📄 Recibo</button>
+            <button class="btn btn-danger btn-sm" onclick="excluirVenda(${v.id})">X</button>
+          </td>
+        </tr>
+      `;
+    }).join('') || '<tr><td colspan="8">Nenhuma venda registrada neste filtro.</td></tr>';
+
+    const porCat = {};
+    db.despesas.forEach(d => { porCat[d.categoria] = (porCat[d.categoria] || 0) + d.valor; });
+    const catsOrdenadas = Object.entries(porCat).sort((a, b) => b[1] - a[1]);
+    document.getElementById('fin-categorias-resumo').innerHTML = catsOrdenadas.length
+      ? catsOrdenadas.map(([cat, val]) => {
+          const pct = totalDespesas > 0 ? (val / totalDespesas) * 100 : 0;
+          return `
+            <div class="cat-bar-row">
+              <div class="cat-bar-head">
+                <span>${esc(cat)}</span>
+                <span>${formatarMoeda(val)} (${pct.toFixed(1)}%)</span>
+              </div>
+              <div class="cat-bar-track"><div class="cat-bar-fill" style="width:${pct}%;"></div></div>
+            </div>
+          `;
+        }).join('')
+      : '<p style="color:var(--muted);">Nenhuma despesa lançada ainda.</p>';
+
+    document.getElementById('tabela-despesas').innerHTML = db.despesas.map(d => `
+      <tr>
+        <td>${formatarDataBR(d.data)}</td>
+        <td><span class="badge badge-yellow">${esc(d.categoria)}</span></td>
+        <td>${esc(d.descricao)}</td>
+        <td><strong style="color:var(--danger);">${formatarMoeda(d.valor)}</strong></td>
+        <td><button class="btn btn-danger btn-sm" onclick="excluirDespesa(${d.id})">X</button></td>
+      </tr>
+    `).join('') || '<tr><td colspan="5">Nenhuma despesa registrada.</td></tr>';
+
+    atualizarPreviewVenda();
+  }
+
+  renderizarTudo();
+</script>
+
+
+<script>
+(() => {
+  const CONFIG_KEY = 'avigestao_supabase_public_config_v1';
+  const DEFAULT_SUPABASE_CONFIG = { url: 'https://qzfetgnvnnoibesdfwmc.supabase.co', key: 'sb_publishable_7YQb0kvAd6JDsvTwCQdmCw_VCFUM1qm' };
+  let supabaseClient = null;
+  let authMode = 'login';
+  let activeFarmId = null;
+  let activeUserId = null;
+  let syncReady = false;
+  let saveQueue = Promise.resolve();
+  const byId = id => document.getElementById(id);
+  function authMessage(message, type='ok') {
+    const el=byId('auth-message'); el.textContent=message; el.className=type;
+  }
+  function authClearMessage(){ const el=byId('auth-message'); el.textContent=''; el.className=''; }
+  window.authSetMode = function(mode) {
+    authMode=mode; authClearMessage();
+    byId('auth-tab-login').classList.toggle('active',mode==='login');
+    byId('auth-tab-signup').classList.toggle('active',mode==='signup');
+    byId('auth-name-wrap').style.display=mode==='signup'?'block':'none';
+    byId('auth-submit').textContent=mode==='signup'?'Criar minha conta':'Entrar';
+    byId('auth-forgot').style.display=mode==='login'?'inline-block':'none';
+    byId('auth-password').autocomplete=mode==='signup'?'new-password':'current-password';
+  };
+  window.authSaveConfig = async function() {
+    const url=byId('auth-project-url').value.trim();
+    const key=byId('auth-publishable-key').value.trim();
+    if(!key.startsWith('sb_publishable_')) { authMessage('Cole a chave Publishable. Não use a chave Secret.','error'); return; }
+    localStorage.setItem(CONFIG_KEY,JSON.stringify({url,key}));
+    await authInit();
+    if(supabaseClient) authMessage('Conexão configurada. Agora você pode entrar ou criar sua conta.');
+  };
+  async function authInit() {
+    const raw=localStorage.getItem(CONFIG_KEY);
+    try {
+      const cfg=raw ? JSON.parse(raw) : DEFAULT_SUPABASE_CONFIG;
+      if(!raw) localStorage.setItem(CONFIG_KEY, JSON.stringify(DEFAULT_SUPABASE_CONFIG));
+      if(!window.supabase?.createClient) throw new Error('Biblioteca de autenticação indisponível. Verifique a internet e atualize a página.');
+      supabaseClient=window.supabase.createClient(cfg.url,cfg.key);
+      const {data,error}=await supabaseClient.auth.getSession();
+      if(error) throw error;
+      if(data.session) await authShowApp(data.session.user);
+    } catch(e) { supabaseClient=null; authMessage('Falha na conexão: '+(e.message||'verifique a configuração.'),'error'); byId('auth-config').open=true; }
+  }
+  async function syncUserData(user) {
+    syncReady = false;
+    const {data: farms, error: farmsError} = await supabaseClient.from('farms').select('id,nome').eq('owner_id', user.id).limit(1);
+    if (farmsError) throw farmsError;
+    let farm = farms && farms[0];
+    if (!farm) {
+      const {data: created, error: createError} = await supabaseClient.from('farms').insert({owner_id:user.id,nome:'Minha Granja'}).select('id,nome').single();
+      if (createError) throw createError;
+      farm = created;
+    }
+    activeFarmId = farm.id;
+    activeUserId = user.id;
+    const {data: cloudRow, error: readError} = await supabaseClient.from('farm_data').select('data').eq('farm_id',activeFarmId).maybeSingle();
+    if (readError) throw readError;
+    if (cloudRow && cloudRow.data) {
+      if (!confirm('Encontramos dados desta conta na nuvem. Carregar esses dados neste celular? O backup baixado anteriormente continuará preservado.')) {
+        throw new Error('Sincronização pausada. Entre novamente quando quiser carregar os dados da nuvem.');
+      }
+      window.avApplyCloudData(cloudRow.data);
+    } else {
+      const localRaw = localStorage.getItem('avigestao_pro_db_v1');
+      if (!localRaw) throw new Error('Não encontramos dados locais para enviar. Restaure seu backup antes de iniciar a sincronização.');
+      if (!confirm('Esta conta ainda não tem dados na nuvem. Deseja enviar os dados deste celular para a sua conta? Confira se este é o celular e a granja corretos.')) {
+        throw new Error('Envio cancelado. Seus dados locais foram mantidos e nada foi enviado.');
+      }
+      const localData = JSON.parse(localRaw);
+      const {error: uploadError} = await supabaseClient.from('farm_data').upsert({farm_id:activeFarmId,data:localData,updated_at:new Date().toISOString()},{onConflict:'farm_id'});
+      if (uploadError) throw uploadError;
+    }
+    syncReady = true;
+  }
+  window.avSyncSave = function(data) {
+    if (!syncReady || !activeFarmId || !supabaseClient) return;
+    const snapshot = JSON.parse(JSON.stringify(data));
+    saveQueue = saveQueue.then(async () => {
+      const {error} = await supabaseClient.from('farm_data').upsert({farm_id:activeFarmId,data:snapshot,updated_at:new Date().toISOString()},{onConflict:'farm_id'});
+      if (error) throw error;
+    }).catch(err => {
+      console.error('Falha ao sincronizar AviGestão Pro:', err);
+      authMessage('Os dados ficaram salvos neste celular, mas a sincronização falhou: '+(err.message||'verifique a conexão.'),'error');
+    });
+  };
+  async function authShowApp(user) {
+    try {
+      authMessage('Conectado. Preparando os dados da sua granja...');
+      await syncUserData(user);
+      document.body.classList.add('auth-ok');
+      byId('auth-gate').style.display='none';
+      byId('auth-user-bar').style.display='flex';
+      byId('auth-user-label').textContent='Conectado: '+(user.email||'usuário');
+      authMessage('Dados da granja sincronizados.');
+    } catch(e) {
+      syncReady = false;
+      activeFarmId = null;
+      document.body.classList.remove('auth-ok');
+      byId('auth-gate').style.display='flex';
+      authMessage(e.message||'Não foi possível preparar a sincronização.','error');
+    }
+  }
+  function authShowGate() {
+    syncReady = false; activeFarmId = null; activeUserId = null;
+    document.body.classList.remove('auth-ok');
+    byId('auth-user-bar').style.display='none';
+    byId('auth-gate').style.display='flex';
+  }
+  byId('auth-form').addEventListener('submit',async e=>{
+    e.preventDefault(); authClearMessage();
+    if(!supabaseClient) { authMessage('Configure primeiro a conexão com o Supabase.','error'); byId('auth-config').open=true; return; }
+    const email=byId('auth-email').value.trim();
+    const password=byId('auth-password').value;
+    const submit=byId('auth-submit'); submit.disabled=true; submit.textContent='Aguarde...';
+    try {
+      if(authMode==='signup') {
+        const nome=byId('auth-name').value.trim();
+        if(!nome) throw new Error('Informe seu nome.');
+        const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{nome}}});
+        if(error) throw error;
+        if(data.session) await authShowApp(data.user);
+        else authMessage('Cadastro iniciado! Confirme seu e-mail e depois volte para entrar.');
+      } else {
+        const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+        if(error) throw error;
+        await authShowApp(data.user);
+      }
+    } catch(err) { authMessage(err.message||'Não foi possível concluir. Confira os dados e tente novamente.','error'); }
+    finally { submit.disabled=false; submit.textContent=authMode==='signup'?'Criar minha conta':'Entrar'; }
+  });
+  window.authResetPassword=async function(){
+    if(!supabaseClient){authMessage('Configure primeiro a conexão com o Supabase.','error');byId('auth-config').open=true;return;}
+    const email=byId('auth-email').value.trim();
+    if(!email){authMessage('Digite seu e-mail no campo acima para receber o link de recuperação.','error');return;}
+    try { const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}); if(error)throw error; authMessage('Se o endereço estiver cadastrado, você receberá um e-mail com instruções.'); }
+    catch(e){authMessage(e.message||'Não foi possível enviar o e-mail.','error');}
+  };
+  window.authSignOut=async function(){
+    if(!supabaseClient)return;
+    const {error}=await supabaseClient.auth.signOut();
+    if(error){alert('Não foi possível sair: '+error.message);return;}
+    authShowGate();
+  };
+  authInit();
+  if(window.supabase?.createClient) {
+    const raw=localStorage.getItem(CONFIG_KEY);
+    if(raw){try{const c=JSON.parse(raw);const listenerClient=window.supabase.createClient(c.url,c.key);listenerClient.auth.onAuthStateChange((_event,session)=>{if(!session)authShowGate();});}catch(_){} }
+  }
+})();
+</script>
+
+</body>
+</html>
