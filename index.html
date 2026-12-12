@@ -287,7 +287,7 @@
     #auth-message { margin-top:12px; padding:10px; border-radius:8px; font-size:13px; display:none; white-space:pre-wrap; }
     #auth-message.error { display:block; background:#fef2f2; color:#991b1b; }
     #auth-message.ok { display:block; background:#f0fdf4; color:#166534; }
-    #auth-config { margin-top:20px; padding-top:14px; border-top:1px solid #e5e7eb; }
+    #auth-config { display:none !important; }
     #auth-config summary { color:#475569; font-size:12px; cursor:pointer; }
     #auth-config p { font-size:12px; color:#64748b; margin:8px 0; }
     #auth-config input { width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:8px; margin:5px 0; font-size:13px; }
@@ -2167,7 +2167,7 @@
 
 <script>
 (() => {
-  const CONFIG_KEY = 'avigestao_supabase_public_config_v1';
+  const CONFIG_KEY = 'avigestao_supabase_public_config_v2';
   const DEFAULT_SUPABASE_CONFIG = { url: 'https://ijzyuwbdlehapnsazffg.supabase.co', key: 'sb_publishable_7YQb0kvAd6JDsvTwCQdmCw_VCFUM1qm' };
   let supabaseClient = null;
   let authMode = 'login';
@@ -2210,7 +2210,7 @@
       const {data,error}=await supabaseClient.auth.getSession();
       if(error) throw error;
       if(data.session) await authShowApp(data.session.user, data.session);
-    } catch(e) { supabaseClient=null; authMessage('Falha na conexão: '+(e.message||'verifique a configuração.'),'error'); byId('auth-config').open=true; }
+    } catch(e) { supabaseClient=null; authMessage('Falha na conexão com o Supabase: '+(e.message||'verifique a chave Publishable configurada no aplicativo. Entre em contato com o administrador.'),'error'); }
   }
   async function syncUserData(user) {
     syncReady = false;
