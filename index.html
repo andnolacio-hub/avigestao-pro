@@ -266,9 +266,66 @@
       #print-area th, #print-area td { border: 1px solid #d1d5db; padding: 5px; text-align: left; }
       #print-area th { background: #f3f4f6; }
     }
+
+    /* Acesso de clientes - primeira etapa */
+    body:not(.auth-ok) > header, body:not(.auth-ok) > nav, body:not(.auth-ok) > main, body:not(.auth-ok) > #print-area { display:none !important; }
+    #auth-gate { display:none; position:fixed; inset:0; z-index:99999; overflow:auto; padding:24px 14px; background:linear-gradient(145deg,#e8f5e9,#f3f6f4 55%,#fff8e1); }
+    body:not(.auth-ok) #auth-gate { display:flex; align-items:center; justify-content:center; }
+    .auth-card { width:min(100%,440px); background:#fff; border:1px solid #e5e7eb; border-radius:18px; padding:25px; box-shadow:0 15px 45px rgba(0,0,0,.12); }
+    .auth-brand { text-align:center; margin-bottom:20px; }
+    .auth-brand .bird { font-size:42px; }
+    .auth-brand h1 { color:#1b5e20; font-size:25px; margin:5px 0; }
+    .auth-brand p,.auth-note { color:#64748b; font-size:13px; }
+    .auth-tabs { display:flex; gap:8px; margin:18px 0; }
+    .auth-tabs button { flex:1; padding:10px; border:1px solid #d1d5db; border-radius:9px; background:#f8fafc; color:#334155; font-weight:700; }
+    .auth-tabs button.active { background:#1b5e20; border-color:#1b5e20; color:#fff; }
+    .auth-field { margin:12px 0; }
+    .auth-field label { display:block; font-size:13px; font-weight:700; margin-bottom:5px; }
+    .auth-field input { width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:9px; font-size:16px; }
+    .auth-primary { width:100%; border:0; border-radius:9px; padding:13px; background:#1b5e20; color:#fff; font-size:15px; font-weight:700; margin-top:12px; }
+    .auth-link { border:0; background:none; color:#166534; text-decoration:underline; padding:10px 0; font-size:13px; }
+    #auth-message { margin-top:12px; padding:10px; border-radius:8px; font-size:13px; display:none; white-space:pre-wrap; }
+    #auth-message.error { display:block; background:#fef2f2; color:#991b1b; }
+    #auth-message.ok { display:block; background:#f0fdf4; color:#166534; }
+    #auth-config { margin-top:20px; padding-top:14px; border-top:1px solid #e5e7eb; }
+    #auth-config summary { color:#475569; font-size:12px; cursor:pointer; }
+    #auth-config p { font-size:12px; color:#64748b; margin:8px 0; }
+    #auth-config input { width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:8px; margin:5px 0; font-size:13px; }
+    #auth-config button { padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; background:#f8fafc; color:#334155; }
+    #auth-user-bar { display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap; padding:7px 16px; background:#e8f5e9; color:#1b5e20; font-size:13px; }
+    #auth-user-bar button { border:1px solid #a5d6a7; border-radius:7px; background:#fff; color:#1b5e20; padding:6px 10px; }
+
   </style>
 </head>
 <body>
+
+<div id="auth-gate">
+  <div class="auth-card">
+    <div class="auth-brand"><div class="bird">🐔🥚</div><h1>AviGestão Pro</h1><p>Entre ou crie sua conta para acessar sua gestão.</p></div>
+    <div class="auth-tabs">
+      <button type="button" id="auth-tab-login" class="active" onclick="authSetMode('login')">Entrar</button>
+      <button type="button" id="auth-tab-signup" onclick="authSetMode('signup')">Criar conta</button>
+    </div>
+    <form id="auth-form">
+      <div class="auth-field" id="auth-name-wrap" style="display:none"><label for="auth-name">Seu nome</label><input id="auth-name" autocomplete="name" placeholder="Nome do produtor"></div>
+      <div class="auth-field"><label for="auth-email">E-mail</label><input id="auth-email" type="email" autocomplete="email" required placeholder="seuemail@exemplo.com"></div>
+      <div class="auth-field"><label for="auth-password">Senha</label><input id="auth-password" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo de 6 caracteres"></div>
+      <button class="auth-primary" id="auth-submit" type="submit">Entrar</button>
+    </form>
+    <button class="auth-link" id="auth-forgot" type="button" onclick="authResetPassword()">Esqueci minha senha</button>
+    <div id="auth-message" role="status" aria-live="polite"></div>
+    <details id="auth-config">
+      <summary>Configuração de conexão (necessária na primeira utilização)</summary>
+      <p>O endereço do projeto já está preenchido. Cole abaixo a chave <b>Publishable</b> do Supabase. Nunca use a chave Secret ou service_role aqui.</p>
+      <input id="auth-project-url" value="https://ijzyuwbdlehapnsazffg.supabase.co" aria-label="URL do projeto Supabase" readonly>
+      <input id="auth-publishable-key" type="password" autocomplete="off" placeholder="sb_publishable_...">
+      <button type="button" onclick="authSaveConfig()">Salvar conexão</button>
+      <p>A chave Publishable pode ser usada no navegador. A segurança dos dados depende também das políticas RLS do banco.</p>
+    </details>
+  </div>
+</div>
+<div id="auth-user-bar" style="display:none"><span id="auth-user-label"></span><button type="button" onclick="authSignOut()">Sair da conta</button></div>
+
 
 <header>
   <div>
@@ -277,7 +334,9 @@
   </div>
   <div class="header-actions">
     <button id="btn-instalar-app" class="btn btn-accent btn-sm" style="display:none;" onclick="instalarApp()">📲 Instalar App</button>
-    <button class="btn btn-accent btn-sm" onclick="imprimirRelatorio()">🖨️ Imprimir / PDF</button>
+    <button class="btn btn-accent btn-sm" onclick="imprimirRelatorio()">🖨️ PDF Geral</button>
+    <button class="btn btn-outline btn-sm" onclick="imprimirRelatorioMensal()">📅 PDF Mensal</button>
+    <button class="btn btn-outline btn-sm" onclick="exportarExcel()">📊 Excel</button>
     <button class="btn btn-outline btn-sm" onclick="baixarKitIcones()" title="Baixar icon-192.png e icon-512.png para hospedar como App">🎨 Ícones App</button>
     <button class="btn btn-outline btn-sm" onclick="exportarDados()">⬇ Backup</button>
     <label class="btn btn-outline btn-sm" style="cursor:pointer;">
@@ -946,6 +1005,7 @@
 
 <div id="print-area"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
   const STORAGE_KEY = 'avigestao_pro_db_v1';
   let deferredInstallPrompt = null;
@@ -1123,13 +1183,21 @@
   function salvarDB() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
     renderizarTudo();
+    if (window.avSyncSave) window.avSyncSave(db);
   }
+  window.avApplyCloudData = function(cloudData) {
+    if (!cloudData || typeof cloudData !== 'object') throw new Error('Dados da nuvem inválidos.');
+    db = cloudData;
+    ['lotes','registrosDiarios','estoque','manejos','clientes','vendas','despesas'].forEach(k => { if (!Array.isArray(db[k])) db[k] = []; });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    renderizarTudo();
+  };
 
   function resetarExemplo() {
     if (confirm('Isso substituirá os dados atuais pelos dados de exemplo. Deseja continuar?')) {
       localStorage.removeItem(STORAGE_KEY);
       db = carregarDB();
-      renderizarTudo();
+      salvarDB();
     }
   }
 
@@ -1284,6 +1352,7 @@
     if (ing) {
       ing.pctMistura = parseFloat(valor) || 0;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      if (window.avSyncSave) window.avSyncSave(db);
       calcularMistura();
     }
   }
@@ -1656,6 +1725,82 @@
     URL.revokeObjectURL(url);
   }
 
+  function exportarExcel() {
+    const xmlEsc = value => String(value == null ? '' : value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const sheet = (name, headers, rows) => {
+      const rowXml = [headers, ...rows].map(row => '<Row>' + row.map(value => {
+        const numeric = typeof value === 'number' && Number.isFinite(value);
+        return `<Cell><Data ss:Type="${numeric ? 'Number' : 'String'}">${xmlEsc(value)}</Data></Cell>`;
+      }).join('') + '</Row>').join('');
+      return `<Worksheet ss:Name="${xmlEsc(name)}"><Table>${rowXml}</Table></Worksheet>`;
+    };
+    const nomeCliente = id => (db.clientes.find(c => c.id === id) || {}).nome || 'Cliente não localizado';
+    const totalAves = db.lotes.reduce((s,l) => s + (Number(l.qtdAtual)||0), 0);
+    const recebido = db.vendas.filter(v => v.status === 'pago').reduce((s,v) => s + (Number(v.valorTotal)||0), 0);
+    const aReceber = db.vendas.filter(v => v.status === 'pendente').reduce((s,v) => s + (Number(v.valorTotal)||0), 0);
+    const despesas = db.despesas.reduce((s,d) => s + (Number(d.valor)||0), 0);
+    const resumo = [
+      ['Data do relatório', getHojeISO()], ['Aves ativas', totalAves], ['Lotes cadastrados', db.lotes.length],
+      ['Ovos em estoque', getSaldoOvos()], ['Receita recebida (R$)', recebido], ['A receber (R$)', aReceber],
+      ['Despesas (R$)', despesas], ['Saldo de caixa (R$)', recebido-despesas]
+    ];
+    const worksheets = [
+      sheet('Resumo', ['Indicador','Valor'], resumo),
+      sheet('Lotes', ['Nome','Linhagem','Data de nascimento','Quantidade inicial','Aves atuais','Origem','Observações'], db.lotes.map(l => [l.nome,l.linhagem,l.dataNasc,l.qtdInicial,l.qtdAtual,l.origem,l.obs])),
+      sheet('Produção', ['Data','Lote ID','Ovos bons','Ovos com defeito','Mortalidade','Ração kg','Observações'], db.registrosDiarios.map(r => [r.data,r.loteId,r.ovosBons,r.ovosDefeito,r.mortalidade,r.racaoKg,r.obs])),
+      sheet('Estoque', ['Ingrediente','Quantidade kg','Proteína %','Cálcio %','Energia kcal/kg','Custo por kg R$','Mistura %'], db.estoque.map(i => [i.nome,i.qtdKg,i.pb,i.ca,i.em,i.custoKg,i.pctMistura])),
+      sheet('Manejos', ['Data','Lote ID','Tipo','Descrição','Concluído'], db.manejos.map(m => [m.data,m.loteId,m.tipo,m.descricao,m.concluido ? 'Sim' : 'Não'])),
+      sheet('Clientes', ['Nome','Telefone','Tipo','Endereço','Preço padrão R$','Observações'], db.clientes.map(c => [c.nome,c.tel,c.tipo,c.end,c.precoPadrao,c.obs])),
+      sheet('Vendas', ['Data','Cliente','Unidade','Quantidade','Total de ovos','Preço unitário R$','Valor total R$','Pagamento','Status'], db.vendas.map(v => [v.data,nomeCliente(v.clienteId),v.unidade,v.qtd,v.totalOvos,v.precoUnit,v.valorTotal,v.pgto,v.status])),
+      sheet('Despesas', ['Data','Categoria','Descrição','Valor R$'], db.despesas.map(d => [d.data,d.categoria,d.descricao,d.valor]))
+    ].join('');
+    const workbook = `<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">${worksheets}</Workbook>`;
+    const blob = new Blob([workbook], {type:'application/vnd.ms-excel;charset=utf-8;'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href=url; a.download=`avigestao_relatorio_${getHojeISO()}.xls`; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function imprimirRelatorioMensal() {
+    const mes = prompt('Informe o mês do relatório no formato AAAA-MM (exemplo: 2026-12):', getHojeISO().slice(0,7));
+    if (!mes) return;
+    if (!/^\d{4}-\d{2}$/.test(mes) || Number(mes.slice(5,7)) < 1 || Number(mes.slice(5,7)) > 12) {
+      alert('Mês inválido. Use o formato AAAA-MM.'); return;
+    }
+    const producao = db.registrosDiarios.filter(r => String(r.data || '').startsWith(mes));
+    const vendas = db.vendas.filter(v => String(v.data || '').startsWith(mes));
+    const despesas = db.despesas.filter(d => String(d.data || '').startsWith(mes));
+    const manejos = db.manejos.filter(m => String(m.data || '').startsWith(mes));
+    const ovosBons = producao.reduce((s,r) => s + (Number(r.ovosBons)||0), 0);
+    const ovosDefeito = producao.reduce((s,r) => s + (Number(r.ovosDefeito)||0), 0);
+    const receita = vendas.filter(v => v.status === 'pago').reduce((s,v) => s + (Number(v.valorTotal)||0), 0);
+    const pendente = vendas.filter(v => v.status === 'pendente').reduce((s,v) => s + (Number(v.valorTotal)||0), 0);
+    const gasto = despesas.reduce((s,d) => s + (Number(d.valor)||0), 0);
+    const cliente = id => (db.clientes.find(c => c.id === id) || {}).nome || 'Cliente não localizado';
+    document.getElementById('print-area').innerHTML = `
+      <div class="print-title">🐔 AviGestão Pro — Relatório Mensal (${mes})</div>
+      <div class="print-section"><h3>Resumo do mês</h3><div class="print-grid">
+        <div class="print-box"><small>Ovos bons</small><strong>${ovosBons}</strong></div>
+        <div class="print-box"><small>Ovos com defeito</small><strong>${ovosDefeito}</strong></div>
+        <div class="print-box"><small>Recebido</small><strong>${formatarMoeda(receita)}</strong></div>
+        <div class="print-box"><small>A receber</small><strong>${formatarMoeda(pendente)}</strong></div>
+        <div class="print-box"><small>Despesas</small><strong>${formatarMoeda(gasto)}</strong></div>
+        <div class="print-box"><small>Resultado de caixa</small><strong>${formatarMoeda(receita-gasto)}</strong></div>
+        <div class="print-box"><small>Registros de produção</small><strong>${producao.length}</strong></div>
+        <div class="print-box"><small>Manejos agendados</small><strong>${manejos.length}</strong></div>
+      </div></div>
+      <div class="print-section"><h3>Produção diária</h3><table><thead><tr><th>Data</th><th>Lote</th><th>Ovos bons</th><th>Defeitos</th><th>Mortalidade</th><th>Ração kg</th></tr></thead><tbody>
+        ${producao.map(r=>`<tr><td>${formatarDataBR(r.data)}</td><td>${esc((db.lotes.find(l=>l.id===r.loteId)||{}).nome||'-')}</td><td>${r.ovosBons||0}</td><td>${r.ovosDefeito||0}</td><td>${r.mortalidade||0}</td><td>${r.racaoKg||0}</td></tr>`).join('') || '<tr><td colspan="6">Sem registros no mês</td></tr>'}
+      </tbody></table></div>
+      <div class="print-section"><h3>Vendas do mês</h3><table><thead><tr><th>Data</th><th>Cliente</th><th>Ovos</th><th>Valor</th><th>Status</th></tr></thead><tbody>
+        ${vendas.map(v=>`<tr><td>${formatarDataBR(v.data)}</td><td>${esc(cliente(v.clienteId))}</td><td>${v.totalOvos||0}</td><td>${formatarMoeda(v.valorTotal)}</td><td>${esc(v.status)}</td></tr>`).join('') || '<tr><td colspan="5">Sem vendas no mês</td></tr>'}
+      </tbody></table></div>
+      <div class="print-section"><h3>Despesas do mês</h3><table><thead><tr><th>Data</th><th>Categoria</th><th>Descrição</th><th>Valor</th></tr></thead><tbody>
+        ${despesas.map(d=>`<tr><td>${formatarDataBR(d.data)}</td><td>${esc(d.categoria)}</td><td>${esc(d.descricao)}</td><td>${formatarMoeda(d.valor)}</td></tr>`).join('') || '<tr><td colspan="4">Sem despesas no mês</td></tr>'}
+      </tbody></table></div>`;
+    window.print();
+  }
+
   function importarDados(event) {
     const file = event.target.files[0];
     if (!file) return;
@@ -2017,6 +2162,201 @@
   }
 
   renderizarTudo();
+</script>
+
+
+<script>
+(() => {
+  const CONFIG_KEY = 'avigestao_supabase_public_config_v1';
+  const DEFAULT_SUPABASE_CONFIG = { url: 'https://ijzyuwbdlehapnsazffg.supabase.co', key: 'sb_publishable_7YQb0kvAd6JDsvTwCQdmCw_VCFUM1qm' };
+  let supabaseClient = null;
+  let authMode = 'login';
+  let activeFarmId = null;
+  let activeUserId = null;
+  let syncReady = false;
+  let saveQueue = Promise.resolve();
+  const byId = id => document.getElementById(id);
+  function authMessage(message, type='ok') {
+    const el=byId('auth-message'); el.textContent=message; el.className=type;
+  }
+  function authClearMessage(){ const el=byId('auth-message'); el.textContent=''; el.className=''; }
+  window.authSetMode = function(mode) {
+    authMode=mode; authClearMessage();
+    byId('auth-tab-login').classList.toggle('active',mode==='login');
+    byId('auth-tab-signup').classList.toggle('active',mode==='signup');
+    byId('auth-name-wrap').style.display=mode==='signup'?'block':'none';
+    byId('auth-submit').textContent=mode==='signup'?'Criar minha conta':'Entrar';
+    byId('auth-forgot').style.display=mode==='login'?'inline-block':'none';
+    byId('auth-password').autocomplete=mode==='signup'?'new-password':'current-password';
+  };
+  window.authSaveConfig = async function() {
+    const url=byId('auth-project-url').value.trim();
+    const key=byId('auth-publishable-key').value.trim();
+    if(!key.startsWith('sb_publishable_')) { authMessage('Cole a chave Publishable. Não use a chave Secret.','error'); return; }
+    localStorage.setItem(CONFIG_KEY,JSON.stringify({url,key}));
+    await authInit();
+    if(supabaseClient) authMessage('Conexão configurada. Agora você pode entrar ou criar sua conta.');
+  };
+  async function authInit() {
+    const raw=localStorage.getItem(CONFIG_KEY);
+    try {
+      const cfg=raw ? JSON.parse(raw) : DEFAULT_SUPABASE_CONFIG;
+      // Mantem a chave publica salva, mas corrige URL antiga para o projeto certo.
+      if(!cfg.key) cfg.key=DEFAULT_SUPABASE_CONFIG.key;
+      if(cfg.url !== DEFAULT_SUPABASE_CONFIG.url) cfg.url=DEFAULT_SUPABASE_CONFIG.url;
+      localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg));
+      if(!window.supabase?.createClient) throw new Error('Biblioteca de autenticação indisponível. Verifique a internet e atualize a página.');
+      supabaseClient=window.supabase.createClient(cfg.url,cfg.key);
+      const {data,error}=await supabaseClient.auth.getSession();
+      if(error) throw error;
+      if(data.session) await authShowApp(data.session.user, data.session);
+    } catch(e) { supabaseClient=null; authMessage('Falha na conexão: '+(e.message||'verifique a configuração.'),'error'); byId('auth-config').open=true; }
+  }
+  async function syncUserData(user) {
+    syncReady = false;
+    const {data: sessionData, error: sessionError} = await supabaseClient.auth.getSession();
+    if (sessionError) throw sessionError;
+    const session = sessionData && sessionData.session;
+    if (!session || !session.access_token || !session.refresh_token) {
+      throw new Error('Sua sessão não foi identificada. Saia da conta e entre novamente para continuar.');
+    }
+    if (!session.user || session.user.id !== user.id) {
+      throw new Error('A sessão encontrada não corresponde a esta conta. Entre novamente.');
+    }
+    const {data: verifiedData, error: verifiedError} = await supabaseClient.auth.getUser();
+    if (verifiedError) throw verifiedError;
+    if (!verifiedData.user || verifiedData.user.id !== user.id) {
+      throw new Error('Não foi possível confirmar sua conta no servidor. Entre novamente.');
+    }
+    const jwtPayload = JSON.parse(atob(session.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+    if (jwtPayload.role !== 'authenticated') {
+      throw new Error('O Supabase não reconheceu uma sessão autenticada. Faça login novamente.');
+    }
+    // Busca todas as granjas do usuário e prioriza aquela que já possui dados na nuvem.
+    // Isso evita escolher por engano um cadastro duplicado e vazio.
+    const {data: farms, error: farmsError} = await supabaseClient
+      .from('farms')
+      .select('id,nome,created_at')
+      .eq('owner_id', user.id)
+      .order('created_at', {ascending:true});
+    if (farmsError) throw farmsError;
+    let farm = null;
+    if (farms && farms.length) {
+      const farmIds = farms.map(item => item.id);
+      const {data: farmDataRows, error: farmDataError} = await supabaseClient
+        .from('farm_data')
+        .select('farm_id,updated_at')
+        .in('farm_id', farmIds)
+        .order('updated_at', {ascending:false});
+      if (farmDataError) throw farmDataError;
+      const farmWithDataId = farmDataRows && farmDataRows.length ? farmDataRows[0].farm_id : null;
+      farm = (farmWithDataId && farms.find(item => item.id === farmWithDataId)) || farms[0];
+    }
+    if (!farm) {
+      const {data: created, error: createError} = await supabaseClient.from('farms').insert({owner_id:user.id,nome:'Minha Granja'}).select('id,nome').single();
+      if (createError) throw createError;
+      farm = created;
+    }
+    activeFarmId = farm.id;
+    activeUserId = user.id;
+    const {data: cloudRow, error: readError} = await supabaseClient.from('farm_data').select('data').eq('farm_id',activeFarmId).maybeSingle();
+    if (readError) throw readError;
+    if (cloudRow && cloudRow.data) {
+      if (!confirm('Encontramos dados desta conta na nuvem. Carregar esses dados neste celular? O backup baixado anteriormente continuará preservado.')) {
+        throw new Error('Sincronização pausada. Entre novamente quando quiser carregar os dados da nuvem.');
+      }
+      window.avApplyCloudData(cloudRow.data);
+    } else {
+      const localRaw = localStorage.getItem('avigestao_pro_db_v1');
+      if (!localRaw) throw new Error('Não encontramos dados locais para enviar. Restaure seu backup antes de iniciar a sincronização.');
+      if (!confirm('Esta conta ainda não tem dados na nuvem. Deseja enviar os dados deste celular para a sua conta? Confira se este é o celular e a granja corretos.')) {
+        throw new Error('Envio cancelado. Seus dados locais foram mantidos e nada foi enviado.');
+      }
+      const localData = JSON.parse(localRaw);
+      const {error: uploadError} = await supabaseClient.from('farm_data').upsert({farm_id:activeFarmId,data:localData,updated_at:new Date().toISOString()},{onConflict:'farm_id'});
+      if (uploadError) throw uploadError;
+    }
+    syncReady = true;
+  }
+  window.avSyncSave = function(data) {
+    if (!syncReady || !activeFarmId || !supabaseClient) return;
+    const snapshot = JSON.parse(JSON.stringify(data));
+    saveQueue = saveQueue.then(async () => {
+      const {error} = await supabaseClient.from('farm_data').upsert({farm_id:activeFarmId,data:snapshot,updated_at:new Date().toISOString()},{onConflict:'farm_id'});
+      if (error) throw error;
+    }).catch(err => {
+      console.error('Falha ao sincronizar AviGestão Pro:', err);
+      authMessage('Os dados ficaram salvos neste celular, mas a sincronização falhou: '+(err.message||'verifique a conexão.'),'error');
+    });
+  };
+  async function authShowApp(user, incomingSession) {
+    try {
+      authMessage('Conectado. Verificando sua sessão e preparando os dados...');
+      if (incomingSession && incomingSession.access_token && incomingSession.refresh_token) {
+        const {error: setSessionError} = await supabaseClient.auth.setSession({access_token:incomingSession.access_token,refresh_token:incomingSession.refresh_token});
+        if (setSessionError) throw setSessionError;
+      }
+      await syncUserData(user);
+      document.body.classList.add('auth-ok');
+      byId('auth-gate').style.display='none';
+      byId('auth-user-bar').style.display='flex';
+      byId('auth-user-label').textContent='Conectado: '+(user.email||'usuário');
+      authMessage('Dados da granja sincronizados.');
+    } catch(e) {
+      syncReady = false;
+      activeFarmId = null;
+      document.body.classList.remove('auth-ok');
+      byId('auth-gate').style.display='flex';
+      authMessage(e.message||'Não foi possível preparar a sincronização.','error');
+    }
+  }
+  function authShowGate() {
+    syncReady = false; activeFarmId = null; activeUserId = null;
+    document.body.classList.remove('auth-ok');
+    byId('auth-user-bar').style.display='none';
+    byId('auth-gate').style.display='flex';
+  }
+  byId('auth-form').addEventListener('submit',async e=>{
+    e.preventDefault(); authClearMessage();
+    if(!supabaseClient) { authMessage('Configure primeiro a conexão com o Supabase.','error'); byId('auth-config').open=true; return; }
+    const email=byId('auth-email').value.trim();
+    const password=byId('auth-password').value;
+    const submit=byId('auth-submit'); submit.disabled=true; submit.textContent='Aguarde...';
+    try {
+      if(authMode==='signup') {
+        const nome=byId('auth-name').value.trim();
+        if(!nome) throw new Error('Informe seu nome.');
+        const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{nome}}});
+        if(error) throw error;
+        if(data.session) await authShowApp(data.user, data.session);
+        else authMessage('Cadastro iniciado! Confirme seu e-mail e depois volte para entrar.');
+      } else {
+        const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+        if(error) throw error;
+        await authShowApp(data.user, data.session);
+      }
+    } catch(err) { authMessage(err.message||'Não foi possível concluir. Confira os dados e tente novamente.','error'); }
+    finally { submit.disabled=false; submit.textContent=authMode==='signup'?'Criar minha conta':'Entrar'; }
+  });
+  window.authResetPassword=async function(){
+    if(!supabaseClient){authMessage('Configure primeiro a conexão com o Supabase.','error');byId('auth-config').open=true;return;}
+    const email=byId('auth-email').value.trim();
+    if(!email){authMessage('Digite seu e-mail no campo acima para receber o link de recuperação.','error');return;}
+    try { const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}); if(error)throw error; authMessage('Se o endereço estiver cadastrado, você receberá um e-mail com instruções.'); }
+    catch(e){authMessage(e.message||'Não foi possível enviar o e-mail.','error');}
+  };
+  window.authSignOut=async function(){
+    if(!supabaseClient)return;
+    const {error}=await supabaseClient.auth.signOut();
+    if(error){alert('Não foi possível sair: '+error.message);return;}
+    authShowGate();
+  };
+  authInit();
+  if(window.supabase?.createClient) {
+    const raw=localStorage.getItem(CONFIG_KEY);
+    if(raw){try{const c=JSON.parse(raw);const listenerClient=window.supabase.createClient(c.url,c.key);listenerClient.auth.onAuthStateChange((_event,session)=>{if(!session)authShowGate();});}catch(_){} }
+  }
+})();
 </script>
 
 </body>
