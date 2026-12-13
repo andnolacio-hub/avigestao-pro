@@ -287,7 +287,7 @@
     #auth-message { margin-top:12px; padding:10px; border-radius:8px; font-size:13px; display:none; white-space:pre-wrap; }
     #auth-message.error { display:block; background:#fef2f2; color:#991b1b; }
     #auth-message.ok { display:block; background:#f0fdf4; color:#166534; }
-    #auth-config { display:block; margin-top:14px; padding-top:10px; border-top:1px solid #e2e8f0; }
+    #auth-config { display:none !important; }
     #auth-config summary { color:#475569; font-size:12px; cursor:pointer; }
     #auth-config p { font-size:12px; color:#64748b; margin:8px 0; }
     #auth-config input { width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:8px; margin:5px 0; font-size:13px; }
@@ -314,7 +314,7 @@
     </form>
     <button class="auth-link" id="auth-forgot" type="button" onclick="authResetPassword()">Esqueci minha senha</button>
     <div id="auth-message" role="status" aria-live="polite"></div>
-    <details id="auth-config">
+    <details id="auth-config" hidden>
       <summary>Configuração de conexão (necessária na primeira utilização)</summary>
       <p>O endereço do projeto já está preenchido. Cole abaixo a chave <b>Publishable</b> do Supabase. Nunca use a chave Secret ou service_role aqui.</p>
       <input id="auth-project-url" value="https://qzfetgnvnnoibesdfwmc.supabase.co" aria-label="URL do projeto Supabase" readonly>
@@ -2198,14 +2198,10 @@
     if(supabaseClient) authMessage('Conexão configurada. Agora você pode entrar ou criar sua conta.');
   };
   async function authInit() {
-    const raw=localStorage.getItem(CONFIG_KEY);
     try {
-      const cfg=raw ? JSON.parse(raw) : {...DEFAULT_SUPABASE_CONFIG};
-      // Corrige configurações antigas/incompletas e usa a chave Publishable padrão.
-      if(cfg.url !== DEFAULT_SUPABASE_CONFIG.url) cfg.url=DEFAULT_SUPABASE_CONFIG.url;
-      if(!cfg.key || !cfg.key.startsWith('sb_publishable_')) cfg.key=DEFAULT_SUPABASE_CONFIG.key;
+      // Configuração interna do aplicativo; não solicitar configuração ao usuário final.
+      const cfg={...DEFAULT_SUPABASE_CONFIG};
       localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg));
-      if(!cfg.key) { byId('auth-config').open=true; authMessage('Cole a chave Publishable do projeto AviGestao-Pro para concluir a conexão.','error'); return; }
       if(!window.supabase?.createClient) throw new Error('Biblioteca de autenticação indisponível. Verifique a internet e atualize a página.');
       supabaseClient=window.supabase.createClient(cfg.url,cfg.key);
       const {data,error}=await supabaseClient.auth.getSession();
@@ -2319,7 +2315,7 @@
   }
   byId('auth-form').addEventListener('submit',async e=>{
     e.preventDefault(); authClearMessage();
-    if(!supabaseClient) { authMessage('Configure primeiro a conexão com o Supabase.','error'); byId('auth-config').open=true; return; }
+    if(!supabaseClient) { authMessage('Não foi possível conectar ao serviço. Verifique sua internet ou fale com o suporte.','error'); return; }
     const email=byId('auth-email').value.trim();
     const password=byId('auth-password').value;
     const submit=byId('auth-submit'); submit.disabled=true; submit.textContent='Aguarde...';
@@ -2340,7 +2336,7 @@
     finally { submit.disabled=false; submit.textContent=authMode==='signup'?'Criar minha conta':'Entrar'; }
   });
   window.authResetPassword=async function(){
-    if(!supabaseClient){authMessage('Configure primeiro a conexão com o Supabase.','error');byId('auth-config').open=true;return;}
+    if(!supabaseClient){authMessage('Não foi possível conectar ao serviço. Verifique sua internet ou fale com o suporte.','error');return;}
     const email=byId('auth-email').value.trim();
     if(!email){authMessage('Digite seu e-mail no campo acima para receber o link de recuperação.','error');return;}
     try { const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}); if(error)throw error; authMessage('Se o endereço estiver cadastrado, você receberá um e-mail com instruções.'); }
