@@ -317,7 +317,7 @@
     <details id="auth-config">
       <summary>Configuração de conexão (necessária na primeira utilização)</summary>
       <p>O endereço do projeto já está preenchido. Cole abaixo a chave <b>Publishable</b> do Supabase. Nunca use a chave Secret ou service_role aqui.</p>
-      <input id="auth-project-url" value="https://ijzyuwbdlehapnsazffg.supabase.co" aria-label="URL do projeto Supabase" readonly>
+      <input id="auth-project-url" value="https://qzfetgnvnnoibesdfwmc.supabase.co" aria-label="URL do projeto Supabase" readonly>
       <input id="auth-publishable-key" type="password" autocomplete="off" placeholder="sb_publishable_...">
       <button type="button" onclick="authSaveConfig()">Salvar conexão</button>
       <p>A chave Publishable pode ser usada no navegador. A segurança dos dados depende também das políticas RLS do banco.</p>
@@ -2168,7 +2168,7 @@
 <script>
 (() => {
   const CONFIG_KEY = 'avigestao_supabase_public_config_v2';
-  const DEFAULT_SUPABASE_CONFIG = { url: 'https://ijzyuwbdlehapnsazffg.supabase.co', key: 'sb_publishable_rwrdC8Uz9NOTNkiMCnjkTQ_YYiBN6oJ' };
+  const DEFAULT_SUPABASE_CONFIG = { url: 'https://qzfetgnvnnoibesdfwmc.supabase.co', key: '' };
   let supabaseClient = null;
   let authMode = 'login';
   let activeFarmId = null;
@@ -2201,10 +2201,10 @@
     const raw=localStorage.getItem(CONFIG_KEY);
     try {
       const cfg=raw ? JSON.parse(raw) : DEFAULT_SUPABASE_CONFIG;
-      // Mantem a chave publica salva, mas corrige URL antiga para o projeto certo.
-      if(!cfg.key) cfg.key=DEFAULT_SUPABASE_CONFIG.key;
-      if(cfg.url !== DEFAULT_SUPABASE_CONFIG.url) cfg.url=DEFAULT_SUPABASE_CONFIG.url;
+      // Garante que URL e chave pertençam ao mesmo projeto Supabase.
+      if(cfg.url !== DEFAULT_SUPABASE_CONFIG.url) { cfg.url=DEFAULT_SUPABASE_CONFIG.url; cfg.key=''; }
       localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg));
+      if(!cfg.key) { byId('auth-config').open=true; authMessage('Cole a chave Publishable do projeto AviGestao-Pro para concluir a conexão.','error'); return; }
       if(!window.supabase?.createClient) throw new Error('Biblioteca de autenticação indisponível. Verifique a internet e atualize a página.');
       supabaseClient=window.supabase.createClient(cfg.url,cfg.key);
       const {data,error}=await supabaseClient.auth.getSession();
