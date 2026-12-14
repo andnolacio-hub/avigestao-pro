@@ -1,448 +1,226 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#1b5e20" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="AviGestão" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
-  <title>AviGestão Pro - Gestão Completa de Poedeiras</title>
-  <style>
-    :root {
-      --primary: #1b5e20;
-      --primary-light: #2e7d32;
-      --accent: #f59e0b;
-      --bg: #f3f6f4;
-      --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --danger: #dc2626;
-      --info: #0284c7;
-      --purple: #7c3aed;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
-    body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 2rem; }
-
-    header {
-      background: linear-gradient(135deg, var(--primary), var(--primary-light));
-      color: #fff;
-      padding: 1rem 1.25rem;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.8rem;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
-    }
-    header h1 { font-size: 1.3rem; display: flex; align-items: center; gap: 0.5rem; }
-    header .header-actions { display: flex; gap: 0.45rem; flex-wrap: wrap; }
-
-    nav {
-      background: #fff;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      overflow-x: auto;
-      padding: 0 0.75rem;
-      gap: 0.2rem;
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-      -webkit-overflow-scrolling: touch;
-    }
-    nav button {
-      background: none;
-      border: none;
-      padding: 0.85rem 0.9rem;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--muted);
-      cursor: pointer;
-      border-bottom: 3px solid transparent;
-      white-space: nowrap;
-      transition: 0.2s;
-    }
-    nav button:hover { color: var(--primary); }
-    nav button.active { color: var(--primary); border-bottom-color: var(--primary); }
-
-    main { max-width: 1260px; margin: 1.2rem auto; padding: 0 0.9rem; }
-    .tab-content { display: none; }
-    .tab-content.active { display: block; animation: fadeIn 0.2s ease-in; }
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
-    .grid-cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 0.9rem;
-      margin-bottom: 1.25rem;
-    }
-    .kpi-card {
-      background: var(--card);
-      padding: 1rem;
-      border-radius: 10px;
-      border-left: 5px solid var(--primary);
-      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-    }
-    .kpi-card.accent { border-left-color: var(--accent); }
-    .kpi-card.info { border-left-color: var(--info); }
-    .kpi-card.danger { border-left-color: var(--danger); }
-    .kpi-card.purple { border-left-color: var(--purple); }
-    .kpi-label { font-size: 0.76rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
-    .kpi-value { font-size: 1.5rem; font-weight: 700; margin-top: 0.2rem; color: var(--text); }
-    .kpi-sub { font-size: 0.78rem; color: var(--muted); margin-top: 0.2rem; }
-
-    .card {
-      background: var(--card);
-      border-radius: 10px;
-      padding: 1.15rem;
-      margin-bottom: 1.25rem;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-    }
-    .card-header-flex {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.8rem;
-      margin-bottom: 1rem;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 0.5rem;
-    }
-    .card h2 { font-size: 1.08rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
-    .card-header-flex h2 { margin-bottom: 0; border-bottom: none; padding-bottom: 0; }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 0.85rem;
-      align-items: end;
-    }
-    .form-group { display: flex; flex-direction: column; gap: 0.3rem; }
-    label { font-size: 0.84rem; font-weight: 600; color: #374151; }
-    input, select, textarea {
-      padding: 0.55rem 0.7rem;
-      border: 1px solid #d1d5db;
-      border-radius: 6px;
-      font-size: 0.95rem;
-      width: 100%;
-    }
-    input:focus, select:focus { outline: none; border-color: var(--primary); }
-
-    .btn {
-      padding: 0.58rem 0.95rem;
-      border: none;
-      border-radius: 6px;
-      font-weight: 600;
-      font-size: 0.86rem;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.35rem;
-      transition: 0.2s;
-      text-decoration: none;
-    }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-light); }
-    .btn-accent { background: var(--accent); color: #fff; }
-    .btn-accent:hover { opacity: 0.9; }
-    .btn-outline { background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.4); }
-    .btn-outline:hover { background: rgba(255,255,255,0.25); }
-    .btn-sm { padding: 0.32rem 0.6rem; font-size: 0.78rem; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-info { background: var(--info); color: #fff; }
-
-    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    th, td { padding: 0.65rem 0.55rem; text-align: left; border-bottom: 1px solid var(--border); }
-    th { background: #f9fafb; font-weight: 600; color: #374151; }
-    tr:hover { background: #f9fafb; }
-
-    .badge {
-      display: inline-block;
-      padding: 0.18rem 0.5rem;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 700;
-    }
-    .badge-green { background: #dcfce7; color: #166534; }
-    .badge-yellow { background: #fef3c7; color: #92400e; }
-    .badge-blue { background: #e0f2fe; color: #075985; }
-    .badge-red { background: #fee2e2; color: #991b1b; }
-    .badge-purple { background: #ede9fe; color: #5b21b6; }
-
-    .alert {
-      padding: 0.8rem 1rem;
-      border-radius: 8px;
-      margin-bottom: 0.75rem;
-      font-size: 0.88rem;
-    }
-    .alert-info { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
-    .alert-warn { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
-    .alert-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
-    .alert-ok { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
-
-    .nutri-compare {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 0.8rem;
-      margin-top: 1rem;
-      padding: 1rem;
-      background: #f8fafc;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-    }
-
-    .chart-box {
-      display: flex;
-      align-items: flex-end;
-      gap: 0.8rem;
-      height: 170px;
-      padding: 1.5rem 0.5rem 0.5rem;
-      border-bottom: 2px solid var(--border);
-      overflow-x: auto;
-    }
-    .chart-col {
-      flex: 1;
-      min-width: 50px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      height: 100%;
-      justify-content: flex-end;
-    }
-    .chart-bar {
-      width: 100%;
-      max-width: 42px;
-      background: linear-gradient(180deg, var(--primary-light), var(--primary));
-      border-radius: 6px 6px 0 0;
-      transition: height 0.3s;
-    }
-    .chart-val { font-size: 0.75rem; font-weight: 700; margin-bottom: 0.25rem; color: var(--primary); }
-    .chart-lbl { font-size: 0.75rem; color: var(--muted); margin-top: 0.35rem; text-align: center; }
-
-    .venda-preview {
-      grid-column: 1 / -1;
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-      padding: 0.7rem 1rem;
-      border-radius: 6px;
-      font-weight: 600;
-      color: #166534;
-    }
-
-    .cat-bar-row { margin-bottom: 0.7rem; }
-    .cat-bar-head { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.2rem; }
-    .cat-bar-track { height: 10px; background: #e5e7eb; border-radius: 99px; overflow: hidden; }
-    .cat-bar-fill { height: 100%; background: var(--danger); border-radius: 99px; }
-
-    .disclaimer { font-size: 0.8rem; color: var(--muted); margin-top: 0.8rem; }
-
-    @media (max-width: 768px) {
-      input, select, textarea { font-size: 16px; min-height: 44px; }
-      .btn { min-height: 42px; }
-      .btn-sm { min-height: 34px; }
-      header h1 { font-size: 1.15rem; }
-    }
-
-    #print-area { display: none; }
-    @media print {
-      body { background: #fff; color: #000; font-size: 12px; }
-      header, nav, main { display: none !important; }
-      #print-area { display: block !important; padding: 0.5cm; }
-      .print-title { font-size: 18px; font-weight: bold; color: #1b5e20; border-bottom: 2px solid #1b5e20; padding-bottom: 6px; margin-bottom: 12px; }
-      .print-section { margin-bottom: 18px; }
-      .print-section h3 { font-size: 14px; background: #f3f4f6; padding: 5px 8px; margin-bottom: 8px; border-left: 4px solid #1b5e20; }
-      .print-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
-      .print-box { border: 1px solid #d1d5db; padding: 8px; border-radius: 4px; }
-      .print-box small { display: block; color: #555; font-size: 10px; text-transform: uppercase; }
-      .print-box strong { font-size: 14px; }
-      #print-area table { width: 100%; border-collapse: collapse; font-size: 11px; }
-      #print-area th, #print-area td { border: 1px solid #d1d5db; padding: 5px; text-align: left; }
-      #print-area th { background: #f3f4f6; }
-    }
-
-    /* Acesso de clientes - primeira etapa */
-    body:not(.auth-ok) > header, body:not(.auth-ok) > nav, body:not(.auth-ok) > main, body:not(.auth-ok) > #print-area { display:none !important; }
-    #auth-gate { display:none; position:fixed; inset:0; z-index:99999; overflow:auto; padding:24px 14px; background:linear-gradient(145deg,#e8f5e9,#f3f6f4 55%,#fff8e1); }
-    body:not(.auth-ok) #auth-gate { display:flex; align-items:center; justify-content:center; }
-    .auth-card { width:min(100%,440px); background:#fff; border:1px solid #e5e7eb; border-radius:18px; padding:25px; box-shadow:0 15px 45px rgba(0,0,0,.12); }
-    .auth-brand { text-align:center; margin-bottom:20px; }
-    .auth-brand .bird { font-size:42px; }
-    .auth-brand h1 { color:#1b5e20; font-size:25px; margin:5px 0; }
-    .auth-brand p,.auth-note { color:#64748b; font-size:13px; }
-    .auth-tabs { display:flex; gap:8px; margin:18px 0; }
-    .auth-tabs button { flex:1; padding:10px; border:1px solid #d1d5db; border-radius:9px; background:#f8fafc; color:#334155; font-weight:700; }
-    .auth-tabs button.active { background:#1b5e20; border-color:#1b5e20; color:#fff; }
-    .auth-field { margin:12px 0; }
-    .auth-field label { display:block; font-size:13px; font-weight:700; margin-bottom:5px; }
-    .auth-field input { width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:9px; font-size:16px; }
-    .auth-primary { width:100%; border:0; border-radius:9px; padding:13px; background:#1b5e20; color:#fff; font-size:15px; font-weight:700; margin-top:12px; }
-    .auth-link { border:0; background:none; color:#166534; text-decoration:underline; padding:10px 0; font-size:13px; }
-    #auth-message { margin-top:12px; padding:10px; border-radius:8px; font-size:13px; display:none; white-space:pre-wrap; }
-    #auth-message.error { display:block; background:#fef2f2; color:#991b1b; }
-    #auth-message.ok { display:block; background:#f0fdf4; color:#166534; }
-    #auth-config summary { color:#475569; font-size:12px; cursor:pointer; }
-    #auth-config p { font-size:12px; color:#64748b; margin:8px 0; }
-    #auth-config input { width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:8px; margin:5px 0; font-size:13px; }
-    #auth-config button { padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; background:#f8fafc; color:#334155; }
-    #auth-user-bar { display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap; padding:7px 16px; background:#e8f5e9; color:#1b5e20; font-size:13px; }
-    #auth-user-bar button { border:1px solid #a5d6a7; border-radius:7px; background:#fff; color:#1b5e20; padding:6px 10px; }
-
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b5e20">
+<title>AviGestão Pro</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--green:#1b5e20;--green2:#2e7d32;--bg:#f3f6f4;--card:#fff;--text:#1f2937;--muted:#64748b;--line:#e5e7eb;--red:#b91c1c;--gold:#f59e0b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+#auth-gate{position:fixed;inset:0;z-index:10000;background:linear-gradient(145deg,#e8f5e9,#f3f6f4 60%,#fff8e1);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
+.auth-card{width:min(100%,440px);background:white;border-radius:18px;padding:24px;box-shadow:0 12px 40px #0002}.brand{text-align:center;margin-bottom:18px}.brand .bird{font-size:42px}.brand h1{color:var(--green);margin:4px}.brand p{color:var(--muted);font-size:13px}
+.tabs{display:flex;gap:8px;margin:18px 0}.tabs button{flex:1;padding:11px;border:1px solid var(--line);border-radius:9px;background:#f8fafc;font-weight:700}.tabs button.active{background:var(--green);color:white;border-color:var(--green)}
+.field{margin:12px 0}.field label{display:block;font-weight:700;font-size:13px;margin-bottom:5px}.field input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px}
+.primary{width:100%;padding:13px;border:0;border-radius:9px;background:var(--green);color:white;font-weight:800;margin-top:8px}.primary:disabled{opacity:.6;cursor:wait}.linkbtn{border:0;background:none;color:var(--green);text-decoration:underline;padding:12px 0}
+#auth-message{display:none;padding:10px;border-radius:8px;margin-top:12px;font-size:13px;white-space:pre-wrap}#auth-message.ok{display:block;background:#f0fdf4;color:#166534}#auth-message.error{display:block;background:#fef2f2;color:#991b1b}
+.config{margin-top:10px;font-size:12px;color:var(--muted)}.config summary{cursor:pointer}
+header{background:linear-gradient(135deg,var(--green),var(--green2));color:white;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header h1{font-size:20px;margin:0}header small{opacity:.9}
+.header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.btn{border:0;border-radius:8px;padding:9px 12px;font-weight:700;background:#e5e7eb;color:#1f2937}.btn.green{background:var(--green);color:white}.btn.light{background:white;color:var(--green)}.btn.red{background:#fee2e2;color:#991b1b}
+.userbar{background:#e8f5e9;padding:8px 16px;text-align:right;color:var(--green);font-size:13px}
+nav{display:flex;overflow-x:auto;background:white;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}nav button{border:0;background:white;padding:13px 14px;white-space:nowrap;color:var(--muted);font-weight:700;border-bottom:3px solid transparent}nav button.active{color:var(--green);border-bottom-color:var(--green)}
+main{max-width:1200px;margin:18px auto;padding:0 14px}.tab{display:none}.tab.active{display:block}.card{background:white;padding:16px;border-radius:12px;box-shadow:0 1px 5px #0000000d;margin-bottom:15px}.card h2{font-size:18px;color:var(--green);margin:0 0 14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:15px}.kpi{background:white;border-radius:10px;padding:14px;border-left:5px solid var(--green)}.kpi small{display:block;color:var(--muted);font-weight:700}.kpi strong{display:block;font-size:24px;margin-top:5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.field input,.field select,.field textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:white}.field textarea{min-height:75px}
+form .btn{margin-top:4px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{background:#f8fafc}
+.empty{color:var(--muted);padding:12px 0}.notice{padding:10px;border-radius:8px;background:#eff6ff;color:#1e40af;font-size:13px;margin-bottom:12px}
+@media(max-width:600px){header{align-items:flex-start}header h1{font-size:18px}.header-actions{width:100%}.header-actions .btn{flex:1}.card{padding:13px}}
+</style>
 </head>
 <body>
-
 <div id="auth-gate">
-  <div class="auth-card">
-    <div class="auth-brand"><div class="bird">🐔🥚</div><h1>AviGestão Pro</h1><p>Entre ou crie sua conta para acessar sua gestão.</p></div>
-    <div class="auth-tabs">
-      <button type="button" id="auth-tab-login" class="active" onclick="authSetMode('login')">Entrar</button>
-      <button type="button" id="auth-tab-signup" onclick="authSetMode('signup')">Criar conta</button>
-    </div>
-    <form id="auth-form">
-      <div class="auth-field" id="auth-name-wrap" style="display:none"><label for="auth-name">Seu nome</label><input id="auth-name" autocomplete="name" placeholder="Nome do produtor"></div>
-      <div class="auth-field"><label for="auth-email">E-mail</label><input id="auth-email" type="email" autocomplete="email" required placeholder="seuemail@exemplo.com"></div>
-      <div class="auth-field"><label for="auth-password">Senha</label><input id="auth-password" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo de 6 caracteres"></div>
-      <button class="auth-primary" id="auth-submit" type="submit">Entrar</button>
-    </form>
-    <button class="auth-link" id="auth-forgot" type="button" onclick="authResetPassword()">Esqueci minha senha</button>
-    <div id="auth-message" role="status" aria-live="polite"></div>
-    <details id="auth-config">
-      <summary>Configuração de conexão (necessária na primeira utilização)</summary>
-      <p>O endereço do projeto já está preenchido. Cole abaixo a chave <b>Publishable</b> do Supabase. Nunca use a chave Secret ou service_role aqui.</p>
-      <input id="auth-project-url" value="https://qzfetgnvnnoibesdfwmc.supabase.co" aria-label="URL do projeto Supabase" readonly>
-      <input id="auth-publishable-key" type="password" autocomplete="off" placeholder="sb_publishable_...">
-      <button type="button" onclick="authSaveConfig()">Salvar conexão</button>
-      <p>A chave Publishable pode ser usada no navegador. A segurança dos dados depende também das políticas RLS do banco.</p>
-    </details>
+ <div class="auth-card">
+  <div class="brand"><div class="bird">🐔🥚</div><h1>AviGestão Pro</h1><p>Entre ou crie sua conta para gerenciar sua granja.</p></div>
+  <div class="tabs">
+   <button id="tab-login" class="active" type="button">Entrar</button>
+   <button id="tab-signup" type="button">Criar conta</button>
   </div>
+  <form id="auth-form">
+   <div class="field hidden" id="name-wrap"><label for="auth-name">Nome do produtor</label><input id="auth-name" autocomplete="name" placeholder="Seu nome"></div>
+   <div class="field"><label for="auth-email">E-mail</label><input id="auth-email" type="email" required autocomplete="email" placeholder="seuemail@exemplo.com"></div>
+   <div class="field"><label for="auth-password">Senha (mínimo 6 caracteres)</label><input id="auth-password" type="password" minlength="6" required autocomplete="current-password" placeholder="Sua senha"></div>
+   <button class="primary" id="auth-submit" type="submit">Entrar</button>
+  </form>
+  <button id="forgot-btn" class="linkbtn" type="button">Esqueci minha senha</button>
+  <div id="auth-message" role="status" aria-live="polite"></div>
+  <details class="config"><summary>Configuração técnica</summary><p>O projeto Supabase já está configurado nesta versão com a chave pública (Publishable). Não cole chave Secret ou service_role.</p></details>
+ </div>
 </div>
-<div id="auth-user-bar" style="display:none"><span id="auth-user-label"></span><button type="button" onclick="authSignOut()">Sair da conta</button></div>
-
-
-<header>
-  <div>
-    <h1>🐔 AviGestão Pro</h1>
-    <small style="opacity:0.9;">Poedeiras, Nutrientes, Manejo, Clientes & Financeiro</small>
-  </div>
-  <div class="header-actions">
-    <button id="btn-instalar-app" class="btn btn-accent btn-sm" style="display:none;" onclick="instalarApp()">📲 Instalar App</button>
-    <button class="btn btn-accent btn-sm" onclick="imprimirRelatorio()">🖨️ PDF Geral</button>
-    <button class="btn btn-outline btn-sm" onclick="imprimirRelatorioMensal()">📅 PDF Mensal</button>
-    <button class="btn btn-outline btn-sm" onclick="exportarExcel()">📊 Excel</button>
-    <button class="btn btn-outline btn-sm" onclick="baixarKitIcones()" title="Baixar icon-192.png e icon-512.png para hospedar como App">🎨 Ícones App</button>
-    <button class="btn btn-outline btn-sm" onclick="exportarDados()">⬇ Backup</button>
-    <label class="btn btn-outline btn-sm" style="cursor:pointer;">
-      ⬆ Restaurar
-      <input type="file" accept=".json" style="display:none;" onchange="importarDados(event)" />
-    </label>
-    <button class="btn btn-outline btn-sm" onclick="resetarExemplo()">↺ Exemplo</button>
-  </div>
-</nav>
-</header>
-
-<nav>
-  <button class="active" data-tab="dashboard" onclick="abrirAba('dashboard', this)">📊 Painel</button>
-  <button data-tab="lotes" onclick="abrirAba('lotes', this)">🐣 Lotes</button>
-  <button data-tab="producao" onclick="abrirAba('producao', this)">🥚 Produção</button>
-  <button data-tab="nutricao" onclick="abrirAba('nutricao', this)">🌾 Nutrição</button>
-  <button data-tab="manejo" onclick="abrirAba('manejo', this)">💉 Manejo</button>
-  <button data-tab="clientes" onclick="abrirAba('clientes', this)">👥 Clientes</button>
-  <button data-tab="vendas" onclick="abrirAba('vendas', this)">🛒 Vendas</button>
-  <button data-tab="financeiro" onclick="abrirAba('financeiro', this)">💸 Despesas & Lucro</button>
-</nav>
-
-<main>
-  <!-- DASHBOARD -->
-  <section id="tab-dashboard" class="tab-content active">
-    <div class="grid-cards">
-      <div class="kpi-card">
-        <div class="kpi-label">Poedeiras Ativas</div>
-        <div class="kpi-value" id="kpi-aves">0</div>
-        <div class="kpi-sub" id="kpi-lotes">0 lotes ativos</div>
-      </div>
-      <div class="kpi-card accent">
-        <div class="kpi-label">Ovos Coletados (Hoje)</div>
-        <div class="kpi-value" id="kpi-ovos-hoje">0</div>
-        <div class="kpi-sub" id="kpi-taxa-postura">Taxa de postura: 0%</div>
-      </div>
-      <div class="kpi-card info">
-        <div class="kpi-label">Ovos em Estoque</div>
-        <div class="kpi-value" id="kpi-estoque-ovos">0</div>
-        <div class="kpi-sub" id="kpi-estoque-cartelas">0 cartelas (30 un)</div>
-      </div>
-      <div class="kpi-card purple">
-        <div class="kpi-label">Lucro Líquido (Caixa)</div>
-        <div class="kpi-value" id="kpi-lucro">R$ 0,00</div>
-        <div class="kpi-sub" id="kpi-a-receber">A receber: R$ 0,00</div>
-      </div>
-      <div class="kpi-card danger">
-        <div class="kpi-label">Ração/Dia & Manejos</div>
-        <div class="kpi-value" id="kpi-racao-dia">0 kg</div>
-        <div class="kpi-sub" id="kpi-manejos">0 manejos pendentes</div>
-      </div>
-    </div>
-
-    <div id="dash-alertas-zootecnicos"></div>
-
-    <div class="card">
-      <h2>📈 Evolução da Taxa de Postura (Últimos Registros)</h2>
-      <div id="dash-chart" class="chart-box"></div>
-    </div>
-
-    <div class="card">
-      <h2>📌 Resumo dos Lotes Ativos</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Lote / Galpão</th>
-              <th>Linhagem</th>
-              <th>Aves Vivas</th>
-              <th>Idade</th>
-              <th>Fase Produtiva</th>
-              <th>Consumo Estimado/Dia</th>
-            </tr>
-          </thead>
-          <tbody id="dash-lotes-body"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>🔔 Próximos Manejos e Alertas</h2>
-      <div id="dash-alertas"></div>
-    </div>
+<div id="app" class="hidden">
+ <header><div><h1>🐔 AviGestão Pro</h1><small>Gestão de poedeiras, produção e financeiro</small></div>
+  <div class="header-actions"><button class="btn light" id="backup-btn">⬇ Backup</button><button class="btn light" id="restore-btn">⬆ Restaurar</button><button class="btn light" id="logout-btn">Sair da conta</button><input id="restore-file" type="file" accept="application/json" class="hidden"></div>
+ </header>
+ <div class="userbar" id="user-label"></div>
+ <nav id="main-nav">
+  <button class="active" data-tab="dashboard">📊 Painel</button><button data-tab="lotes">🐣 Lotes</button><button data-tab="producao">🥚 Produção</button><button data-tab="manejo">💉 Manejo</button><button data-tab="clientes">👥 Clientes</button><button data-tab="vendas">🛒 Vendas</button><button data-tab="despesas">💸 Despesas</button><button data-tab="estoque">🌾 Estoque</button>
+ </nav>
+ <main>
+  <section class="tab active" id="dashboard">
+   <div class="kpis">
+    <div class="kpi"><small>AVES VIVAS</small><strong id="k-aves">0</strong></div><div class="kpi"><small>OVOS HOJE</small><strong id="k-ovos">0</strong></div><div class="kpi"><small>ESTOQUE DE OVOS</small><strong id="k-estoque">0</strong></div><div class="kpi"><small>SALDO REGISTRADO</small><strong id="k-saldo">R$ 0,00</strong></div>
+   </div>
+   <div class="card"><h2>Resumo da granja</h2><p id="dash-summary" class="empty">Cadastre seu primeiro lote para começar.</p></div>
+   <div class="card"><h2>Últimos registros</h2><div id="recent-list" class="empty">Nenhum registro ainda.</div></div>
   </section>
-
-  <!-- LOTES -->
-  <section id="tab-lotes" class="tab-content">
-    <div class="card">
-      <h2>➕ Cadastrar Novo Lote de Poedeiras</h2>
-      <form id="form-lote" class="form-grid" onsubmit="salvarLote(event)">
-        <div class="form-group">
-          <label>Nome / Galpão</label>
-          <input type="text" id="lote-nome" placeholder="Ex: Galpão 01 - Lote A" required />
-        </div>
-        <div class="form-group">
-          <label>Linhagem</label>
-          <select id="lote-linhagem">
-            <option value="Hy-Line Brown">Hy-Line Brown</option>
-            <option value="Lohmann Brown">Lohmann Brown</option>
-            <option value="Isa Brown">Isa Brown</option>
-            <option value="Embrapa 051">Embrapa 051 (Caipira)</option>
-            <option value="Novogen White">Novogen White (Branca)</option>
-            <option value="Outra / Mista">Outra / Mista</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Quantidade de Aves</label>
-          <input type="number" id="lote-qtd" min="1" required placeholder="Ex: 500" />
-        </div>
-        <di
+  <section class="tab" id="lotes">
+   <div class="card"><h2>Cadastrar lote de poedeiras</h2><form id="lot-form" class="grid">
+    <div class="field"><label>Nome / Galpão</label><input name="nome" required placeholder="Galpão 01 - Lote A"></div>
+    <div class="field"><label>Linhagem</label><select name="linhagem"><option>Hy-Line Brown</option><option>Lohmann Brown</option><option>Isa Brown</option><option>Embrapa 051 (Caipira)</option><option>Novogen White</option><option>Outra / Mista</option></select></div>
+    <div class="field"><label>Quantidade de aves</label><input name="aves" type="number" min="1" required></div>
+    <div class="field"><label>Data de alojamento</label><input name="data" type="date"></div>
+    <div class="field"><button class="btn green" type="submit">Salvar lote</button></div>
+   </form></div><div class="card"><h2>Lotes cadastrados</h2><div id="lot-list" class="tablewrap"></div></div>
+  </section>
+  <section class="tab" id="producao">
+   <div class="card"><h2>Registrar produção diária</h2><form id="prod-form" class="grid">
+    <div class="field"><label>Data</label><input name="data" type="date" required></div><div class="field"><label>Lote</label><select name="lote" id="prod-lot" required></select></div><div class="field"><label>Ovos coletados</label><input name="ovos" type="number" min="0" required></div><div class="field"><label>Ovos quebrados/perdidos</label><input name="perdas" type="number" min="0" value="0"></div><div class="field"><button class="btn green">Salvar produção</button></div>
+   </form></div><div class="card"><h2>Histórico de produção</h2><div id="prod-list" class="tablewrap"></div></div>
+  </section>
+  <section class="tab" id="manejo">
+   <div class="card"><h2>Registrar manejo</h2><form id="manage-form" class="grid">
+    <div class="field"><label>Data</label><input name="data" type="date" required></div><div class="field"><label>Tipo</label><select name="tipo"><option>Vacinação</option><option>Vermifugação</option><option>Pesagem</option><option>Limpeza</option><option>Troca de cama</option><option>Outro</option></select></div><div class="field"><label>Lote</label><select name="lote" id="manage-lot"></select></div><div class="field"><label>Descrição</label><input name="descricao" required placeholder="Detalhes do manejo"></div><div class="field"><button class="btn green">Salvar manejo</button></div>
+   </form></div><div class="card"><h2>Histórico de manejos</h2><div id="manage-list" class="tablewrap"></div></div>
+  </section>
+  <section class="tab" id="clientes">
+   <div class="card"><h2>Cadastrar cliente</h2><form id="client-form" class="grid"><div class="field"><label>Nome</label><input name="nome" required></div><div class="field"><label>Telefone</label><input name="telefone"></div><div class="field"><label>Observação</label><input name="obs"></div><div class="field"><button class="btn green">Salvar cliente</button></div></form></div><div class="card"><h2>Clientes</h2><div id="client-list" class="tablewrap"></div></div>
+  </section>
+  <section class="tab" id="vendas">
+   <div class="card"><h2>Registrar venda de ovos</h2><form id="sale-form" class="grid"><div class="field"><label>Data</label><input name="data" type="date" required></div><div class="field"><label>Cliente</label><select name="cliente" id="sale-client"></select></div><div class="field"><label>Quantidade de ovos</label><input name="quantidade" type="number" min="1" required></div><div class="field"><label>Valor total (R$)</label><input name="valor" type="number" min="0" step=".01" required></div><div class="field"><button class="btn green">Salvar venda</button></div></form></div><div class="card"><h2>Vendas</h2><div id="sale-list" class="tablewrap"></div></div>
+  </section>
+  <section class="tab" id="despesas">
+   <div class="card"><h2>Registrar despesa</h2><form id="expense-form" class="grid"><div class="field"><label>Data</label><input name="data" type="date" required></div><div class="field"><label>Categoria</label><select name="categoria"><option>Ração</option><option>Medicamentos</option><option>Embalagens</option><option>Mão de obra</option><option>Energia/Água</option><option>Manutenção</option><option>Outros</option></select></div><div class="field"><label>Descrição</label><input name="descricao" required></div><div class="field"><label>Valor (R$)</label><input name="valor" type="number" min="0" step=".01" required></div><div class="field"><button class="btn green">Salvar despesa</button></div></form></div><div class="card"><h2>Despesas</h2><div id="expense-list" class="tablewrap"></div></div>
+  </section>
+  <section class="tab" id="estoque">
+   <div class="card"><h2>Registrar item no estoque</h2><form id="stock-form" class="grid"><div class="field"><label>Produto</label><input name="produto" required placeholder="Ração postura"></div><div class="field"><label>Quantidade</label><input name="quantidade" type="number" min="0" step=".01" required></div><div class="field"><label>Unidade</label><select name="unidade"><option>kg</option><option>saco</option><option>unidade</option><option>litro</option><option>pacote</option></select></div><div class="field"><button class="btn green">Adicionar ao estoque</button></div></form></div><div class="card"><h2>Estoque</h2><div id="stock-list" class="tablewrap"></div></div>
+  </section>
+ </main>
+</div>
+<script>
+(() => {
+'use strict';
+const SUPABASE_URL='https://qzfetgnvnnoibesdfwmc.supabase.co';
+const SUPABASE_KEY='sb_publishable_7YQb0kvAd6JDsvTwCQdmCw_VCFUM1qm';
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+const money=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let client=null, currentUser=null, farmId=null, mode='login', syncTimer=null, syncing=false;
+const emptyData=()=>({lotes:[],producao:[],manejos:[],clientes:[],vendas:[],despesas:[],estoque:[]});
+let db=emptyData();
+function message(t,type='ok'){const el=$('auth-message');el.textContent=t;el.className=type}
+function clearMessage(){const el=$('auth-message');el.textContent='';el.className=''}
+function setMode(next){mode=next;clearMessage();$('tab-login').classList.toggle('active',mode==='login');$('tab-signup').classList.toggle('active',mode==='signup');$('name-wrap').classList.toggle('hidden',mode!=='signup');$('auth-submit').textContent=mode==='signup'?'Criar minha conta':'Entrar';$('forgot-btn').classList.toggle('hidden',mode!=='login');$('auth-password').autocomplete=mode==='signup'?'new-password':'current-password'}
+$('tab-login').addEventListener('click',()=>setMode('login'));
+$('tab-signup').addEventListener('click',()=>setMode('signup'));
+function showGate(){currentUser=null;farmId=null;$('app').classList.add('hidden');$('auth-gate').classList.remove('hidden');}
+function showApp(){ $('auth-gate').classList.add('hidden');$('app').classList.remove('hidden');$('user-label').textContent='Conectado: '+(currentUser?.email||'usuário');render(); }
+async function ensureFarm(user){
+ const {data:farms,error}=await client.from('farms').select('id,nome,created_at').eq('owner_id',user.id).order('created_at',{ascending:true}).limit(1);
+ if(error)throw error;
+ if(farms?.length)return farms[0].id;
+ const {data,error:createError}=await client.from('farms').insert({owner_id:user.id,nome:'Minha Granja'}).select('id').single();
+ if(createError)throw createError;return data.id;
+}
+async function loadCloud(user){
+ farmId=await ensureFarm(user);
+ const {data,error}=await client.from('farm_data').select('data').eq('farm_id',farmId).maybeSingle();
+ if(error)throw error;
+ if(data?.data && typeof data.data==='object'){
+   const cloud=data.data;
+   // Preserve older app data fields while supplying missing collections.
+   db={...emptyData(),...cloud};
+ } else {
+   db=emptyData();
+   await saveCloud();
+ }
+}
+async function saveCloud(){
+ if(!client||!currentUser||!farmId||syncing)return;
+ syncing=true;
+ try{
+  const {error}=await client.from('farm_data').upsert({farm_id:farmId,data:db,updated_at:new Date().toISOString()},{onConflict:'farm_id'});
+  if(error)throw error;
+ }catch(e){console.error(e);alert('Não foi possível sincronizar agora: '+(e.message||'erro desconhecido')+'. Seus dados continuam nesta sessão; tente novamente com internet.');}
+ finally{syncing=false;}
+}
+function scheduleSave(){clearTimeout(syncTimer);syncTimer=setTimeout(saveCloud,700)}
+async function enterApp(user){
+ currentUser=user;
+ try{await loadCloud(user);showApp();}
+ catch(e){currentUser=null;showGate();message('A conta foi autenticada, mas não foi possível carregar os dados da granja: '+(e.message||e),'error');}
+}
+$('auth-form').addEventListener('submit',async e=>{
+ e.preventDefault();clearMessage();
+ if(!client){message('Serviço de autenticação ainda está carregando. Atualize a página e tente novamente.','error');return}
+ const btn=$('auth-submit');btn.disabled=true;btn.textContent='Aguarde...';
+ const email=$('auth-email').value.trim(),password=$('auth-password').value;
+ try{
+  if(mode==='signup'){
+   const nome=$('auth-name').value.trim();if(!nome)throw new Error('Informe seu nome.');
+   const {data,error}=await client.auth.signUp({email,password,options:{data:{nome,full_name:nome}}});
+   if(error)throw error;
+   if(data.session&&data.user)await enterApp(data.user);
+   else message('Cadastro criado! Verifique seu e-mail para confirmar a conta. Depois volte aqui e entre com seu e-mail e senha.');
+  }else{
+   const {data,error}=await client.auth.signInWithPassword({email,password});
+   if(error)throw error;if(!data.user)throw new Error('Não foi possível identificar a conta.');
+   await enterApp(data.user);
+  }
+ }catch(err){message(err.message||'Não foi possível concluir. Confira os dados e tente novamente.','error')}
+ finally{btn.disabled=false;btn.textContent=mode==='signup'?'Criar minha conta':'Entrar'}
+});
+$('forgot-btn').addEventListener('click',async()=>{
+ clearMessage();const email=$('auth-email').value.trim();if(!email){message('Digite seu e-mail primeiro.','error');return}
+ try{const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw error;message('Enviamos as instruções de recuperação para seu e-mail.')}catch(e){message(e.message,'error')}
+});
+$('logout-btn').addEventListener('click',async()=>{if(!confirm('Deseja sair da sua conta?'))return;const {error}=await client.auth.signOut();if(error)alert(error.message);showGate()});
+function add(formId,collection,mapper){$(formId).addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.currentTarget);const item=mapper(f);db[collection].push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),...item,criadoEm:new Date().toISOString()});e.currentTarget.reset();scheduleSave();render();});}
+add('lot-form','lotes',f=>({nome:f.get('nome'),linhagem:f.get('linhagem'),aves:Number(f.get('aves')),data:f.get('data')||today()}));
+add('prod-form','producao',f=>({data:f.get('data'),lote:f.get('lote'),ovos:Number(f.get('ovos')),perdas:Number(f.get('perdas')||0)}));
+add('manage-form','manejos',f=>({data:f.get('data'),tipo:f.get('tipo'),lote:f.get('lote'),descricao:f.get('descricao')}));
+add('client-form','clientes',f=>({nome:f.get('nome'),telefone:f.get('telefone'),obs:f.get('obs')}));
+add('sale-form','vendas',f=>({data:f.get('data'),cliente:f.get('cliente'),quantidade:Number(f.get('quantidade')),valor:Number(f.get('valor'))}));
+add('expense-form','despesas',f=>({data:f.get('data'),categoria:f.get('categoria'),descricao:f.get('descricao'),valor:Number(f.get('valor'))}));
+add('stock-form','estoque',f=>({produto:f.get('produto'),quantidade:Number(f.get('quantidade')),unidade:f.get('unidade')}));
+function table(rows,cols,collection){if(!rows.length)return '<p class="empty">Nenhum registro cadastrado.</p>';return '<table><thead><tr>'+cols.map(c=>'<th>'+c[1]+'</th>').join('')+'<th>Ação</th></tr></thead><tbody>'+rows.map(r=>'<tr>'+cols.map(c=>'<td>'+esc(c[2](r))+'</td>').join('')+'<td><button class="btn red" data-delete="'+collection+'" data-id="'+esc(r.id)+'">Excluir</button></td></tr>').join('')+'</tbody></table>'}
+function setOptions(id,rows,label){const el=$(id),old=el.value;el.innerHTML=rows.length?rows.map(r=>'<option value="'+esc(label(r))+'">'+esc(label(r))+'</option>').join(''):'<option value="">Cadastre primeiro</option>';if(rows.some(r=>label(r)===old))el.value=old}
+function render(){
+ $('k-aves').textContent=db.lotes.reduce((s,x)=>s+(Number(x.aves)||0),0);
+ $('k-ovos').textContent=db.producao.filter(x=>x.data===today()).reduce((s,x)=>s+(Number(x.ovos)||0),0);
+ $('k-estoque').textContent=Math.max(0,db.producao.reduce((s,x)=>s+(Number(x.ovos)||0)-(Number(x.perdas)||0),0)-db.vendas.reduce((s,x)=>s+(Number(x.quantidade)||0),0));
+ $('k-saldo').textContent=money(db.vendas.reduce((s,x)=>s+(Number(x.valor)||0),0)-db.despesas.reduce((s,x)=>s+(Number(x.valor)||0),0));
+ $('dash-summary').textContent=db.lotes.length+' lote(s), '+db.clientes.length+' cliente(s), '+db.manejos.length+' manejo(s) registrado(s).';
+ $('recent-list').textContent=[...db.producao.map(x=>'Produção: '+x.ovos+' ovos em '+x.data),...db.vendas.map(x=>'Venda: '+money(x.valor)+' em '+x.data),...db.manejos.map(x=>'Manejo: '+x.tipo+' em '+x.data)].slice(-5).reverse().join(' • ')||'Nenhum registro ainda.';
+ $('lot-list').innerHTML=table(db.lotes,[['nome','Lote',r=>r.nome],['linhagem','Linhagem',r=>r.linhagem],['aves','Aves',r=>r.aves],['data','Alojamento',r=>r.data]],'lotes');
+ setOptions('prod-lot',db.lotes,r=>r.nome);setOptions('manage-lot',db.lotes,r=>r.nome);setOptions('sale-client',db.clientes,r=>r.nome);
+ $('prod-list').innerHTML=table(db.producao,[['data','Data',r=>r.data],['lote','Lote',r=>r.lote],['ovos','Ovos',r=>r.ovos],['perdas','Perdas',r=>r.perdas]],'producao');
+ $('manage-list').innerHTML=table(db.manejos,[['data','Data',r=>r.data],['tipo','Tipo',r=>r.tipo],['lote','Lote',r=>r.lote],['descricao','Descrição',r=>r.descricao]],'manejos');
+ $('client-list').innerHTML=table(db.clientes,[['nome','Nome',r=>r.nome],['telefone','Telefone',r=>r.telefone],['obs','Observação',r=>r.obs]],'clientes');
+ $('sale-list').innerHTML=table(db.vendas,[['data','Data',r=>r.data],['cliente','Cliente',r=>r.cliente],['quantidade','Ovos',r=>r.quantidade],['valor','Valor',r=>money(r.valor)]],'vendas');
+ $('expense-list').innerHTML=table(db.despesas,[['data','Data',r=>r.data],['categoria','Categoria',r=>r.categoria],['descricao','Descrição',r=>r.descricao],['valor','Valor',r=>money(r.valor)]],'despesas');
+ $('stock-list').innerHTML=table(db.estoque,[['produto','Produto',r=>r.produto],['quantidade','Quantidade',r=>r.quantidade],['unidade','Unidade',r=>r.unidade]],'estoque');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-delete]');if(!b)return;const c=b.dataset.delete,id=b.dataset.id;if(!confirm('Excluir este registro?'))return;db[c]=db[c].filter(x=>String(x.id)!==id);scheduleSave();render()});
+$('main-nav').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;document.querySelectorAll('#main-nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))});
+$('backup-btn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='avigestao-backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)});
+$('restore-btn').addEventListener('click',()=>$('restore-file').click());
+$('restore-file').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const obj=JSON.parse(await file.text());if(!obj||typeof obj!=='object'||Array.isArray(obj))throw new Error('Arquivo inválido');if(!confirm('Restaurar este backup substituirá os dados atuais desta granja. Deseja continuar?'))return;db={...emptyData(),...obj};scheduleSave();render();alert('Backup restaurado.')}catch(err){alert('Não foi possível restaurar: '+err.message)}finally{e.target.value=''}});
+async function init(){
+ try{
+  if(!window.supabase?.createClient)throw new Error('Não foi possível carregar a biblioteca de autenticação. Verifique a internet.');
+  client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const {data,error}=await client.auth.getSession();if(error)throw error;
+  if(data.session?.user)await enterApp(data.session.user);else showGate();
+  client.auth.onAuthStateChange((event,session)=>{
+   if(event==='SIGNED_OUT'){showGate();return}
+   if(event==='SIGNED_IN'&&session?.user&&!currentUser){currentUser=session.user;setTimeout(()=>enterApp(session.user),0)}
+  });
+ }catch(e){showGate();message('Falha ao iniciar: '+e.message,'error')}
+}
+document.querySelectorAll('input[type=date]').forEach(x=>x.value=today());
+init();
+})();
+</script>
+</body>
+</html>
